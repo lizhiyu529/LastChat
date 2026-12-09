@@ -1036,11 +1036,11 @@
     <string name="select_all">全选</string>
     <string name="deselect_all">取消全选</string>
     <string name="setting_provider_page_stt_language">语言</string>
-    <string name="setting_provider_page_stt_language_desc">可选的语言代码（例如 'en'、'zh'）</string>
+    <string name="setting_provider_page_stt_language_desc">可选的语言代码（例如 \'en\'、\'zh\'）</string>
     <string name="setting_provider_page_stt_prompt">提示词</string>
     <string name="setting_provider_page_stt_prompt_desc">可选的提示词，用于引导模型风格</string>
     <string name="setting_provider_page_stt_response_format">响应格式</string>
-    <string name="setting_provider_page_stt_response_format_desc">强烈推荐使用 JSON（例如 'json'、'verbose_json'、'text'）</string>
+    <string name="setting_provider_page_stt_response_format_desc">强烈推荐使用 JSON（例如 \'json\'、\'verbose_json\'、\'text\'）</string>
     <string name="temporary_chat_title">临时对话</string>
     <string name="temporary_chat_description">助手不会记住此对话，一旦关闭将无法再次访问。</string>
     <string name="delete_memory_confirmation">确定要删除这条记忆吗？此操作无法撤销。</string>
