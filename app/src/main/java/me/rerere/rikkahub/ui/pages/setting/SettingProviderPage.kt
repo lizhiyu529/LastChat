@@ -1,8 +1,6 @@
 package me.rerere.rikkahub.ui.pages.setting
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -139,11 +137,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import me.rerere.rikkahub.ui.components.ui.ToastType
 import me.rerere.rikkahub.ui.components.ui.LastChatDestructiveConfirmDialog
-import me.rerere.rikkahub.ui.components.ui.AppToasterState
-import io.github.g00fy2.quickie.QRResult
-import io.github.g00fy2.quickie.ScanQRCode
 import kotlinx.coroutines.launch
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.common.platform.PlatformHttpClient
@@ -160,7 +154,6 @@ import me.rerere.rikkahub.ui.components.ui.PhysicsSwipeToDelete
 import me.rerere.rikkahub.ui.components.ui.Tag
 import me.rerere.rikkahub.ui.components.ui.TagType
 import me.rerere.rikkahub.ui.components.ui.ProviderShareQrContent
-import me.rerere.rikkahub.ui.components.ui.ProviderShareQrPart
 import me.rerere.rikkahub.ui.components.ui.computeAIIconByName
 import me.rerere.rikkahub.ui.components.ui.decodeProviderSettingParts
 import me.rerere.rikkahub.ui.components.ui.getProviderSlugFromName
@@ -179,7 +172,6 @@ import me.rerere.rikkahub.ui.pages.setting.components.toProviderPresets
 import me.rerere.rikkahub.ui.pages.setting.components.withSpecialProviderPresets
 import me.rerere.rikkahub.ui.theme.AppShapes
 import me.rerere.tts.provider.withDefaultVoices
-import me.rerere.rikkahub.utils.ImageUtils
 import me.rerere.rikkahub.utils.plus
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -207,10 +199,7 @@ fun SettingProviderPage(
     val providerPresets = remember(catalogSnapshot, settings.providers) {
         (catalogSnapshot?.toProviderPresets()?.takeIf { it.isNotEmpty() }
             ?: FALLBACK_PROVIDER_PRESETS
-        ).withSpecialProviderPresets().filterNot { preset ->
-            preset.type == ProviderSetting.LiteRtLocal::class &&
-                settings.providers.any { it is ProviderSetting.LiteRtLocal }
-        }
+        ).withSpecialProviderPresets()
     }
     
     // Search query state
@@ -247,20 +236,11 @@ fun SettingProviderPage(
     val haptics = rememberPremiumHaptics(enabled = settings.displaySetting.enableUIHaptics)
     val httpClient = koinInject<PlatformHttpClient>()
     fun addProvider(provider: ProviderSetting) {
-        if (provider is ProviderSetting.LiteRtLocal && settings.providers.any { it is ProviderSetting.LiteRtLocal }) {
-            navController.navigate(Screen.SettingLocalLlm)
-            return
-        }
         val providerToAdd = provider.withUniqueId(settings.providers)
         vm.updateSettings(
             settings.copy(
                 providers = listOf(providerToAdd) + settings.providers
             ),
-            afterPersist = if (providerToAdd is ProviderSetting.LiteRtLocal) {
-                { navController.navigate(Screen.SettingLocalLlm) }
-            } else {
-                null
-            },
         )
         
         // Asynchronously check if we can query LobeHub for a monochrome icon
@@ -433,11 +413,7 @@ fun SettingProviderPage(
                 contentPadding = PaddingValues(bottom = innerPadding.calculateBottomPadding()),
                 searchQuery = searchQuery,
                 onNavigateToDetail = { provider ->
-                    if (provider is ProviderSetting.LiteRtLocal) {
-                        navController.navigate(Screen.SettingLocalLlm)
-                    } else {
-                        navController.navigate(Screen.SettingProviderDetail(providerId = provider.id.toString()))
-                    }
+                    navController.navigate(Screen.SettingProviderDetail(providerId = provider.id.toString()))
                 },
                 onDeleteRequest = { provider ->
                     providerToDelete = provider
@@ -462,13 +438,7 @@ fun SettingProviderPage(
             if (showDeleteDialog && providerToDelete != null) {
                 LastChatDestructiveConfirmDialog(
                     title = stringResource(R.string.confirm_delete),
-                    consequence = stringResource(
-                        if (providerToDelete is ProviderSetting.LiteRtLocal) {
-                            R.string.setting_provider_page_delete_local_dialog_text
-                        } else {
-                            R.string.setting_provider_page_delete_dialog_text
-                        }
-                    ),
+                    consequence = stringResource(R.string.setting_provider_page_delete_dialog_text),
                     onDismiss = {
                         showDeleteDialog = false
                         providerToDelete = null
@@ -734,21 +704,12 @@ private fun ProviderListView(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (matchingPreset.type == ProviderSetting.LiteRtLocal::class) {
-                                Icon(
-                                    imageVector = Icons.Rounded.PhoneAndroid,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(40.dp),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
-                            } else {
-                                AutoAIIconWithUrl(
-                                    name = matchingPreset.name,
-                                    customIconUri = matchingPreset.customIconUri,
-                                    modifier = Modifier.size(40.dp),
-                                    contentColor = MaterialTheme.colorScheme.onSurface,
-                                )
-                            }
+                            AutoAIIconWithUrl(
+                                name = matchingPreset.name,
+                                customIconUri = matchingPreset.customIconUri,
+                                modifier = Modifier.size(40.dp),
+                                contentColor = MaterialTheme.colorScheme.onSurface,
+                            )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = matchingPreset.name,
@@ -886,42 +847,11 @@ private fun ImportProviderButton(
     val context = LocalContext.current
     val haptics = rememberPremiumHaptics(enabled = enableHaptics)
     var showImportDialog by remember { mutableStateOf(false) }
-    var importSession by remember { mutableStateOf<ProviderQrImportSession?>(null) }
-
-    val scanQrCodeLauncher = rememberLauncherForActivityResult(ScanQRCode()) { result ->
-        handleQRResult(
-            result = result,
-            onAdd = onAdd,
-            toaster = toaster,
-            context = context,
-            importSession = importSession,
-            onImportSessionChange = { importSession = it },
-            onSuccess = { haptics.perform(HapticPattern.Success) },
-            onProgress = { haptics.perform(HapticPattern.Pop) },
-            onError = { haptics.perform(HapticPattern.Error) }
-        )
-    }
-
-    val pickImageLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        uri?.let {
-            handleImageQRCode(
-                uri = it,
-                onAdd = onAdd,
-                toaster = toaster,
-                context = context,
-                importSession = importSession,
-                onImportSessionChange = { session -> importSession = session },
-                onSuccess = { haptics.perform(HapticPattern.Success) },
-                onProgress = { haptics.perform(HapticPattern.Pop) },
-                onError = { haptics.perform(HapticPattern.Error) }
-            )
-        }
-    }
+    var importText by remember { mutableStateOf("") }
 
     val openImportDialog = {
         haptics.perform(HapticPattern.Pop)
+        importText = ""
         showImportDialog = true
     }
 
@@ -950,84 +880,49 @@ private fun ImportProviderButton(
                 )
             },
             text = {
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(24.dp)
-                ) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(
                         text = stringResource(R.string.setting_provider_page_import_dialog_message),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-
-                    Column(
+                    OutlinedTextField(
+                        value = importText,
+                        onValueChange = { importText = it },
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Button(
-                            onClick = {
-                                haptics.perform(HapticPattern.Pop)
-                                showImportDialog = false
-                                scanQrCodeLauncher.launch(null)
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            shape = MaterialTheme.shapes.large
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CameraAlt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = stringResource(R.string.setting_provider_page_scan_qr_code),
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
-                        }
-
-                        OutlinedButton(
-                            onClick = {
-                                haptics.perform(HapticPattern.Pop)
-                                showImportDialog = false
-                                pickImageLauncher.launch(
-                                    androidx.activity.result.PickVisualMediaRequest(
-                                        ActivityResultContracts.PickVisualMedia.ImageOnly
-                                    )
-                                )
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(56.dp),
-                            shape = MaterialTheme.shapes.large
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Image,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = stringResource(R.string.setting_provider_page_select_from_gallery),
-                                    style = MaterialTheme.typography.labelLarge
-                                )
-                            }
-                        }
-                    }
+                        minLines = 3,
+                        maxLines = 6,
+                        placeholder = { Text(stringResource(R.string.setting_provider_page_import_placeholder)) }
+                    )
                 }
             },
-            confirmButton = {},
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        runCatching { parseProviderShareQrContent(importText.trim()) }
+                            .onSuccess { content ->
+                                when (content) {
+                                    is ProviderShareQrContent.Single -> {
+                                        onAdd(content.provider)
+                                        haptics.perform(HapticPattern.Success)
+                                        showImportDialog = false
+                                    }
+                                    is ProviderShareQrContent.Part -> {
+                                        toaster.show(context.getString(R.string.setting_provider_page_import_multi_part_unsupported))
+                                        haptics.perform(HapticPattern.Error)
+                                    }
+                                }
+                            }
+                            .onFailure {
+                                toaster.show(context.getString(R.string.setting_provider_page_import_invalid))
+                                haptics.perform(HapticPattern.Error)
+                            }
+                    },
+                    shape = MaterialTheme.shapes.large
+                ) {
+                    Text(stringResource(R.string.import_label))
+                }
+            },
             dismissButton = {
                 TextButton(
                     onClick = {
@@ -1036,76 +931,7 @@ private fun ImportProviderButton(
                     },
                     shape = MaterialTheme.shapes.large
                 ) {
-                    Text(
-                        text = stringResource(R.string.cancel),
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
-            }
-        )
-    }
-
-    importSession?.let { session ->
-        AlertDialog(
-            onDismissRequest = {},
-            title = {
-                Text(
-                    text = stringResource(R.string.setting_provider_page_multi_qr_title),
-                    style = MaterialTheme.typography.headlineSmall
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text(
-                        text = stringResource(
-                            R.string.setting_provider_page_multi_qr_message,
-                            session.scannedCount,
-                            session.total
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.setting_provider_page_multi_qr_parts,
-                            session.scannedIndexes
-                        ),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        haptics.perform(HapticPattern.Pop)
-                        scanQrCodeLauncher.launch(null)
-                    },
-                    shape = MaterialTheme.shapes.large
-                ) {
-                    Text(stringResource(R.string.setting_provider_page_scan_next_qr))
-                }
-            },
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(
-                        onClick = {
-                            haptics.perform(HapticPattern.Pop)
-                            importSession = session.removeLastScannedPart()
-                        },
-                        shape = MaterialTheme.shapes.large
-                    ) {
-                        Text(stringResource(R.string.setting_provider_page_back_step))
-                    }
-                    TextButton(
-                        onClick = {
-                            haptics.perform(HapticPattern.Cancel)
-                            importSession = null
-                        },
-                        shape = MaterialTheme.shapes.large
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -1119,206 +945,12 @@ private fun ProviderSetting.withUniqueId(existingProviders: List<ProviderSetting
     return copyProvider(id = Uuid.random())
 }
 
-private data class ProviderQrImportSession(
-    val transferId: String,
-    val total: Int,
-    val parts: Map<Int, ProviderShareQrPart>,
-    val scanOrder: List<Int>
-) {
-    val scannedCount: Int get() = parts.size
-    val scannedIndexes: String get() = parts.keys.sorted().joinToString(", ")
-
-    fun removeLastScannedPart(): ProviderQrImportSession? {
-        val lastIndex = scanOrder.lastOrNull() ?: return null
-        val nextParts = parts - lastIndex
-        val nextScanOrder = scanOrder.dropLast(1)
-        return if (nextParts.isEmpty()) {
-            null
-        } else {
-            copy(parts = nextParts, scanOrder = nextScanOrder)
-        }
+private fun ProviderSetting.withUniqueId(existingProviders: List<ProviderSetting>): ProviderSetting {
+    if (existingProviders.none { it.id == id }) {
+        return this
     }
+    return copyProvider(id = Uuid.random())
 }
-
-private fun handleQRResult(
-    result: QRResult,
-    onAdd: (ProviderSetting) -> Unit,
-    toaster: AppToasterState,
-    context: android.content.Context,
-    importSession: ProviderQrImportSession?,
-    onImportSessionChange: (ProviderQrImportSession?) -> Unit,
-    onSuccess: () -> Unit,
-    onProgress: () -> Unit,
-    onError: () -> Unit
-) {
-    runCatching {
-        when (result) {
-            is QRResult.QRError -> {
-                onError()
-                toaster.show(
-                    context.getString(
-                        R.string.setting_provider_page_scan_error,
-                        result
-                    ), type = ToastType.Error
-                )
-            }
-
-            QRResult.QRMissingPermission -> {
-                onError()
-                toaster.show(
-                    context.getString(R.string.setting_provider_page_no_permission),
-                    type = ToastType.Error
-                )
-            }
-
-            is QRResult.QRSuccess -> {
-                handleProviderShareQrValue(
-                    value = result.content.rawValue ?: "",
-                    onAdd = onAdd,
-                    toaster = toaster,
-                    context = context,
-                    importSession = importSession,
-                    onImportSessionChange = onImportSessionChange,
-                    onSuccess = onSuccess,
-                    onProgress = onProgress,
-                    onError = onError
-                )
-            }
-
-            QRResult.QRUserCanceled -> {}
-        }
-    }.onFailure { error ->
-        onError()
-        toaster.show(
-            context.getString(R.string.setting_provider_page_qr_decode_failed, error.message ?: ""),
-            type = ToastType.Error
-        )
-    }
-}
-
-private fun handleImageQRCode(
-    uri: Uri,
-    onAdd: (ProviderSetting) -> Unit,
-    toaster: AppToasterState,
-    context: android.content.Context,
-    importSession: ProviderQrImportSession?,
-    onImportSessionChange: (ProviderQrImportSession?) -> Unit,
-    onSuccess: () -> Unit,
-    onProgress: () -> Unit,
-    onError: () -> Unit
-) {
-    runCatching {
-        val qrContent = ImageUtils.decodeQRCodeFromUri(context, uri)
-
-        if (qrContent.isNullOrEmpty()) {
-            onError()
-            toaster.show(
-                context.getString(R.string.setting_provider_page_no_qr_found),
-                type = ToastType.Error
-            )
-            return
-        }
-
-        handleProviderShareQrValue(
-            value = qrContent,
-            onAdd = onAdd,
-            toaster = toaster,
-            context = context,
-            importSession = importSession,
-            onImportSessionChange = onImportSessionChange,
-            onSuccess = onSuccess,
-            onProgress = onProgress,
-            onError = onError
-        )
-    }.onFailure { error ->
-        onError()
-        toaster.show(
-            context.getString(R.string.setting_provider_page_image_qr_decode_failed, error.message ?: ""),
-            type = ToastType.Error
-        )
-    }
-}
-
-private fun handleProviderShareQrValue(
-    value: String,
-    onAdd: (ProviderSetting) -> Unit,
-    toaster: AppToasterState,
-    context: android.content.Context,
-    importSession: ProviderQrImportSession?,
-    onImportSessionChange: (ProviderQrImportSession?) -> Unit,
-    onSuccess: () -> Unit,
-    onProgress: () -> Unit,
-    onError: () -> Unit
-) {
-    when (val content = parseProviderShareQrContent(value)) {
-        is ProviderShareQrContent.Single -> {
-            onImportSessionChange(null)
-            onAdd(content.provider)
-            onSuccess()
-            toaster.show(
-                context.getString(R.string.setting_provider_page_import_success),
-                type = ToastType.Success
-            )
-        }
-
-        is ProviderShareQrContent.Part -> {
-            val part = content.part
-            val currentSession = importSession ?: ProviderQrImportSession(
-                transferId = part.transferId,
-                total = part.total,
-                parts = emptyMap(),
-                scanOrder = emptyList()
-            )
-
-            if (currentSession.transferId != part.transferId || currentSession.total != part.total) {
-                onError()
-                toaster.show(
-                    context.getString(R.string.setting_provider_page_multi_qr_wrong_transfer),
-                    type = ToastType.Error
-                )
-                return
-            }
-
-            if (currentSession.parts[part.index]?.data == part.data) {
-                onProgress()
-                toaster.show(
-                    context.getString(R.string.setting_provider_page_multi_qr_duplicate),
-                    type = ToastType.Info
-                )
-                onImportSessionChange(currentSession)
-                return
-            }
-
-            val updatedSession = currentSession.copy(
-                parts = currentSession.parts + (part.index to part),
-                scanOrder = currentSession.scanOrder + part.index
-            )
-
-            if (updatedSession.scannedCount == updatedSession.total) {
-                val setting = decodeProviderSettingParts(updatedSession.parts.values)
-                onImportSessionChange(null)
-                onAdd(setting)
-                onSuccess()
-                toaster.show(
-                    context.getString(R.string.setting_provider_page_import_success),
-                    type = ToastType.Success
-                )
-            } else {
-                onImportSessionChange(updatedSession)
-                onProgress()
-                toaster.show(
-                    context.getString(
-                        R.string.setting_provider_page_multi_qr_progress,
-                        updatedSession.scannedCount,
-                        updatedSession.total
-                    ),
-                    type = ToastType.Info
-                )
-            }
-        }
-    }
-}
-
 
 @Composable
 private fun AddButton(
@@ -1429,12 +1061,7 @@ containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceCon
                         }
                     }
                 }
-                val localPreset = filteredPresets.firstOrNull {
-                    it.type == ProviderSetting.LiteRtLocal::class
-                }
-                val remotePresets = filteredPresets.filterNot {
-                    it.type == ProviderSetting.LiteRtLocal::class
-                }
+                val remotePresets = filteredPresets
                 
                 CompositionLocalProvider(
                     LocalOverscrollFactory provides null
@@ -1461,48 +1088,6 @@ containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceCon
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                         contentPadding = PaddingValues(bottom = 16.dp)
                     ) {
-                    // The on-device option is deliberately first and opens its dedicated manager.
-                    localPreset?.let { preset ->
-                        item {
-                            Surface(
-                                onClick = {
-                                    haptics.perform(HapticPattern.Pop)
-                                    onAdd(preset.toProviderSetting())
-                                    showBottomSheet = false
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(24.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.PhoneAndroid,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(40.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface,
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(text = preset.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                                        Text(
-                                            text = preset.description,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(12.dp))
-                        }
-                    }
-
                     // Custom remote provider setup follows the dedicated local option.
                     item {
                         Card(

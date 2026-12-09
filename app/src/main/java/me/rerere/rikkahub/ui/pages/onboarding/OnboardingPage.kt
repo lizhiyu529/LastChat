@@ -120,7 +120,6 @@ import me.rerere.rikkahub.ui.pages.setting.components.ProviderPreset
 import me.rerere.rikkahub.ui.pages.setting.components.SecureOutlinedTextField
 import me.rerere.rikkahub.ui.pages.setting.components.SettingsGroup
 import me.rerere.rikkahub.ui.pages.setting.components.toProviderSetting
-import me.rerere.rikkahub.ui.pages.setting.locallm.SettingLocalLlmPage
 import me.rerere.rikkahub.ui.theme.AppShapes
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -146,7 +145,6 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
     var apiKey by remember { mutableStateOf("") }
     var guidedModelsLoading by remember { mutableStateOf(false) }
     var manualModelsLoading by remember { mutableStateOf(false) }
-    var localSetupCompleting by remember { mutableStateOf(false) }
     var manualModels by remember { mutableStateOf<List<Model>>(emptyList()) }
     val selectedModels = remember { mutableStateListOf<Model>() }
     var roleModels by remember { mutableStateOf(SetupRoleModels()) }
@@ -170,11 +168,7 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
     }
 
     fun handleBack() {
-        if (page == SetupPage.LocalModels) {
-            vm.cancelLocalSetup(::goBack)
-        } else {
-            goBack()
-        }
+        goBack()
     }
 
     fun goToApiKeyFlow(
@@ -242,11 +236,7 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
                         manualProvider = provider
                         manualProviderPreset = preset
                         apiKey = ""
-                        if (provider is ProviderSetting.LiteRtLocal) {
-                            vm.beginLocalSetup(provider) {
-                                goTo(SetupPage.LocalModels)
-                            }
-                        } else if (preset?.apiKeyUrl.isNullOrBlank()) {
+                        if (preset?.apiKeyUrl.isNullOrBlank()) {
                             goTo(SetupPage.ManualKey)
                         } else {
                             goTo(SetupPage.ManualKeyLink)
@@ -306,36 +296,6 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
                         }
                     },
                 )
-
-                SetupPage.LocalModels -> SettingLocalLlmPage(
-                    navigationIcon = {
-                        IconButton(onClick = {
-                            haptics.perform(HapticPattern.Pop)
-                            handleBack()
-                        }) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                            )
-                        }
-                    },
-                    setupBottomBar = { state ->
-                        LocalModelSetupBottomBar(
-                            canContinue = state.installed.any { !it.isEmbedding },
-                            loading = localSetupCompleting,
-                            onContinue = {
-                                haptics.perform(HapticPattern.Pop)
-                                localSetupCompleting = true
-                                vm.completeLocalSetup {
-                                    localSetupCompleting = false
-                                    haptics.perform(HapticPattern.Success)
-                                    goTo(SetupPage.Success)
-                                }
-                            },
-                        )
-                    },
-                )
-
 
                 SetupPage.ManualKeyLink -> LinkOutPage(
                     text = "Get your API key from the\n${manualProviderPreset?.name ?: "provider"} dashboard.",
@@ -472,196 +432,13 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
 private val SetupEdgePadding = 16.dp
 
 @Composable
-private fun LocalModelSetupBottomBar(
-    canContinue: Boolean,
-    loading: Boolean,
-    onContinue: () -> Unit,
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 3.dp,
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = SetupEdgePadding, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = if (canContinue) {
-                    "Your local model is ready."
-                } else {
-                    "Download at least one chat model to continue."
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
-            )
-            Button(
-                onClick = onContinue,
-                enabled = canContinue && !loading,
-                shape = AppShapes.ButtonRounded,
-            ) {
-                if (loading) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
-                    )
-                } else {
-                    Text("Continue")
-                    Spacer(Modifier.width(8.dp))
-                    Icon(Icons.AutoMirrored.Rounded.ArrowForward, contentDescription = null)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun IntroPage(
-    onSkip: () -> Unit,
-    onNext: () -> Unit,
-) {
-    val haptics = rememberPremiumHaptics()
-    val density = LocalDensity.current
-    val targetYOffsetPx = remember(density) {
-        with(density) { -64.dp.toPx() }
-    }
-    val logoScale = remember { Animatable(2.4f) }
-    val logoYOffset = remember { Animatable(0f) }
-    val contentAlpha = remember { Animatable(0f) }
-    val ripple = remember { Animatable(0f) }
-
-    LaunchedEffect(Unit) {
-        delay(220)
-        logoScale.animateTo(1.0f, tween(980, easing = FastOutLinearInEasing))
-        haptics.perform(HapticPattern.Thud)
-        ripple.snapTo(0f)
-        launch { ripple.animateTo(1f, tween(860, easing = FastOutSlowInEasing)) }
-        logoScale.animateTo(1.2f, spring(dampingRatio = 0.34f, stiffness = 340f))
-        delay(120)
-        launch { logoYOffset.animateTo(targetYOffsetPx, tween(560, easing = FastOutSlowInEasing)) }
-        contentAlpha.animateTo(1f, tween(460))
-    }
-
-    SetupScaffold(
-        bottom = {
-            TwoSetupButtons(
-                leftText = "Skip intro",
-                onLeft = onSkip,
-                rightIcon = Icons.AutoMirrored.Rounded.ArrowForward,
-                onRight = onNext,
-            )
-        }
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            IntroRipple(progress = ripple.value)
-            Image(
-                painter = painterResource(R.drawable.lastchat_setup_icon),
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier
-                    .size(124.dp)
-                    .graphicsLayer {
-                        scaleX = logoScale.value
-                        scaleY = logoScale.value
-                        translationY = logoYOffset.value
-                    }
-            )
-            Text(
-                text = "Let’s get you set\nup on LastChat!",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                lineHeight = MaterialTheme.typography.headlineSmall.lineHeight,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(top = 96.dp, start = 54.dp, end = 54.dp)
-                    .alpha(contentAlpha.value),
-            )
-        }
-    }
-}
-
-@Composable
-private fun IntroRipple(progress: Float) {
-    val isDark = LocalDarkMode.current
-    val blendColor = if (isDark) Color.Black else MaterialTheme.colorScheme.surface
-    val colors = listOf(
-        lerp(MaterialTheme.colorScheme.primary, blendColor, 0.34f),
-        lerp(MaterialTheme.colorScheme.secondary, blendColor, 0.42f),
-        lerp(MaterialTheme.colorScheme.tertiary, blendColor, 0.38f),
-    )
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer { translationY = 18.dp.toPx() },
-        contentAlignment = Alignment.Center,
-    ) {
-        colors.forEachIndexed { index, color ->
-            val localProgress = (progress - index * 0.06f).coerceIn(0f, 1f)
-            val visibleAlpha = if (localProgress <= 0.01f) 0f else (1f - localProgress).coerceIn(0f, 1f)
-            Box(
-                modifier = Modifier
-                    .size((72 + index * 18).dp)
-                    .graphicsLayer {
-                        scaleX = 0.72f + localProgress * (3.8f + index * 0.55f)
-                        scaleY = 0.34f + localProgress * (1.28f + index * 0.22f)
-                        rotationZ = (index * 17f) - 12f + localProgress * (8f - index * 3f)
-                        alpha = visibleAlpha * (0.28f - index * 0.035f)
-                        translationY = (34 + index * 3).dp.toPx()
-                    }
-                    .blur((18 + index * 5).dp)
-                    .clip(RoundedCornerShape(percent = 46 - index * 5))
-                    .background(color)
-            )
-        }
-    }
-}
-
-@Composable
-private fun CenterTextPage(
-    text: String,
-    onNext: () -> Unit,
-) {
-    SetupScaffold(
-        bottom = {
-            SingleArrowButton(onClick = onNext)
-        }
-    ) {
-        Box(
-            modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                lineHeight = MaterialTheme.typography.headlineMedium.lineHeight,
-                modifier = Modifier.padding(horizontal = SetupEdgePadding),
-            )
-        }
-    }
-}
-
-@Composable
 private fun ProviderOverviewPage(
     providerPresets: List<ProviderPreset>,
     onSkip: () -> Unit,
     onTooManyOptions: () -> Unit,
     onSelectProvider: (ProviderSetting, ProviderPreset?) -> Unit,
 ) {
-    val localPreset = providerPresets.firstOrNull {
-        it.type == ProviderSetting.LiteRtLocal::class
-    }
-    val remotePresets = providerPresets.filterNot {
-        it.type == ProviderSetting.LiteRtLocal::class
-    }
+    val remotePresets = providerPresets
     SetupScaffold(
         bottom = {
             TwoSetupButtons(
@@ -689,19 +466,6 @@ private fun ProviderOverviewPage(
             )
             Spacer(modifier = Modifier.height(24.dp))
             FadingLazyColumn {
-                localPreset?.let { preset ->
-                    item {
-                        ProviderPresetCard(
-                            name = preset.name,
-                            description = preset.description,
-                            iconUri = preset.customIconUri,
-                            isLocal = true,
-                            position = ItemPosition.ONLY,
-                            onClick = { onSelectProvider(preset.toProviderSetting(), preset) },
-                        )
-                        Spacer(modifier = Modifier.height(12.dp))
-                    }
-                }
                 item {
                     ProviderCustomCard(
                         onClick = {
@@ -965,13 +729,13 @@ private fun ManualModelsPage(
     if (showInfo) {
         AlertDialog(
             onDismissRequest = { showInfo = false },
-            title = { Text("A tiny recommendation") },
+            title = { Text("一个小建议") },
             text = {
-                Text("Pick one fast and cheap model for everyday chat, plus one stronger model for harder questions.")
+                Text("选一个又快又便宜的模型用于日常聊天，再选一个更强的模型处理难题。")
             },
             confirmButton = {
                 TextButton(onClick = { showInfo = false }) {
-                    Text("Got it")
+                    Text("知道了")
                 }
             }
         )
@@ -1656,7 +1420,6 @@ private enum class SetupPage {
     GuidedSignup,
     GuidedKeyLink,
     GuidedPasteKey,
-    LocalModels,
     ManualKeyLink,
     ManualKey,
     ManualModels,
@@ -1748,7 +1511,7 @@ private fun CustomProviderKeyPage(
                     }
                     onProviderChange(newProvider)
                 },
-                label = { Text("Base URL") },
+                label = { Text("接口地址") },
                 shape = AppShapes.InputField,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -1780,7 +1543,6 @@ private fun previousPage(page: SetupPage): SetupPage? {
         SetupPage.GuidedSignup -> SetupPage.GuidedChoice
         SetupPage.GuidedKeyLink -> SetupPage.GuidedSignup
         SetupPage.GuidedPasteKey -> SetupPage.GuidedKeyLink
-        SetupPage.LocalModels -> SetupPage.ProviderOverview
         SetupPage.ManualKeyLink -> SetupPage.ProviderOverview
         SetupPage.ManualKey -> SetupPage.ManualKeyLink
         SetupPage.ManualModels -> SetupPage.ManualKey

@@ -375,7 +375,7 @@ fun ColumnScope.VoiceList(
                     unfocusedLeadingIconColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 leadingIcon = { Icon(Icons.Rounded.Search, null) },
-                placeholder = { Text("Search voices") },
+                placeholder = { Text("搜索音色") },
                 maxLines = 1,
                 singleLine = true,
                 shape = searchFieldShape,

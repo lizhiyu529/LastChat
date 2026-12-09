@@ -121,7 +121,7 @@ private fun TagPreview() {
             Text("测试")
         }
         Tag(type = TagType.DEFAULT, onClick = {}) {
-            Text("Clickable")
+            Text("可点击")
         }
     }
 }

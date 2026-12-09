@@ -239,7 +239,7 @@ fun UpdateDialog(
                                     .weight(1f)
                                     .height(48.dp)
                             ) {
-                                Text("Ignore")
+                                Text("忽略此版本")
                             }
                             OutlinedButton(
                                 onClick = {
@@ -251,7 +251,7 @@ fun UpdateDialog(
                                     .weight(1f)
                                     .height(48.dp)
                             ) {
-                                Text("Later")
+                                Text("稍后")
                             }
                         }
                     } else {
@@ -265,7 +265,7 @@ fun UpdateDialog(
                                 .fillMaxWidth()
                                 .height(48.dp)
                         ) {
-                            Text("Later")
+                            Text("稍后")
                         }
                     }
                 }

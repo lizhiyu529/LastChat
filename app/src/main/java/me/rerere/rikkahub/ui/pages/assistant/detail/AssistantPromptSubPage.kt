@@ -157,8 +157,8 @@ fun AssistantPromptSubPage(
             introPendingDelete?.let { pendingIndex ->
                 AlertDialog(
                     onDismissRequest = { introPendingDelete = null },
-                    title = { Text("Delete intro?") },
-                    text = { Text("This intro will be removed from the character.") },
+                    title = { Text("删除开场白？") },
+                    text = { Text("这条开场白将从角色中移除。") },
                     confirmButton = {
                         TextButton(
                             onClick = {
@@ -199,7 +199,7 @@ fun AssistantPromptSubPage(
                 ) {
                     Icon(Icons.Rounded.Add, null)
                     Spacer(Modifier.width(8.dp))
-                    Text("Add intro to this character")
+                    Text("为此角色添加开场白")
                 }
             } else {
                 Surface(
@@ -334,7 +334,7 @@ fun AssistantPromptSubPage(
 
                                 if (intros.size > 1) {
                                     FormItem(
-                                        label = { Text("Cycle through intros on new chats") },
+                                        label = { Text("新会话轮流使用开场白") },
                                         tail = {
                                             HapticSwitch(
                                                 checked = assistant.cycleIntrosOnNewChat,

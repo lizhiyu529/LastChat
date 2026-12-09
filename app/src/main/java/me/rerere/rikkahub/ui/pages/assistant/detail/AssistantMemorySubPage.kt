@@ -160,7 +160,7 @@ fun AssistantMemorySettings(
     if (showReembedConfirmation) {
         AlertDialog(
             onDismissRequest = { showReembedConfirmation = false },
-            title = { Text("Re-embed all memories?") },
+            title = { Text("重新向量化全部记忆？") },
             text = {
                 Text(
                     "This will regenerate and replace embeddings for every Core and Episodic " +
@@ -175,7 +175,7 @@ fun AssistantMemorySettings(
                         onRegenerateEmbeddings?.invoke()
                     }
                 ) {
-                    Text("Re-embed all")
+                    Text("全部重新向量化")
                 }
             },
             dismissButton = {

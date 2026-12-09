@@ -1,6 +1,5 @@
 package me.rerere.rikkahub.data.ai
 
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
 import me.rerere.ai.provider.SiliconFlowFreeApiPolicy
@@ -11,7 +10,7 @@ import okhttp3.Request
 import okhttp3.Response
 import kotlin.io.encoding.Base64
 
-class AIRequestInterceptor(private val remoteConfig: FirebaseRemoteConfig) : Interceptor {
+class AIRequestInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         var request = chain.request()
         val host = request.url.host
@@ -26,7 +25,7 @@ class AIRequestInterceptor(private val remoteConfig: FirebaseRemoteConfig) : Int
     private fun processSiliconCloudRequest(request: Request): Request {
         val bodyJson = request.readBodyAsJson()
         val model = bodyJson?.jsonObject["model"]?.jsonPrimitiveOrNull?.content
-        val freeModels = remoteConfig.getString("silicon_cloud_free_models").split(",")
+        val freeModels = RemoteConfigDefaults.SILICON_CLOUD_FREE_MODELS.split(",")
         val shouldUseFreeApiKey = SiliconFlowFreeApiPolicy.shouldUseFreeApiKey(
             host = request.url.host,
             path = request.url.encodedPath,
@@ -36,7 +35,7 @@ class AIRequestInterceptor(private val remoteConfig: FirebaseRemoteConfig) : Int
         )
 
         if (shouldUseFreeApiKey) {
-            val apiKey = String(Base64.decode(remoteConfig.getString("silicon_cloud_api_key")))
+            val apiKey = String(Base64.decode(RemoteConfigDefaults.SILICON_CLOUD_API_KEY))
             return request.newBuilder()
                 .header("Authorization", "Bearer $apiKey")
                 .build()

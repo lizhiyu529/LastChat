@@ -78,7 +78,7 @@ fun WaveOriginPickerDialog(
                 modifier = Modifier.padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text("Wave origin", style = MaterialTheme.typography.titleLarge)
+                Text("波纹原点", style = MaterialTheme.typography.titleLarge)
                 Text(
                     "Drag the dot around the screen edges to choose where the glow wave " +
                         "washes in from — e.g. next to your side button.",
@@ -151,11 +151,11 @@ fun WaveOriginPickerDialog(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = { ox = 0.5f; oy = 1f }) { Text("Reset") }
+                    TextButton(onClick = { ox = 0.5f; oy = 1f }) { Text("重置") }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onDismiss) { Text("Cancel") }
+                    TextButton(onClick = onDismiss) { Text("取消") }
                     Spacer(Modifier.width(4.dp))
-                    Button(onClick = { onSave(ox, oy) }) { Text("Save") }
+                    Button(onClick = { onSave(ox, oy) }) { Text("保存") }
                 }
             }
         }

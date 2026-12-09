@@ -175,7 +175,7 @@ fun SettingTTSProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                             icon = { tint ->
                                 Icon(
                                     Icons.Rounded.Settings,
-                                    contentDescription = "Configuration",
+                                    contentDescription = "配置",
                                     tint = tint,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -190,7 +190,7 @@ fun SettingTTSProviderDetailPage(id: Uuid, vm: SettingVM = koinViewModel()) {
                             icon = { tint ->
                                 Icon(
                                     Icons.Rounded.ViewModule,
-                                    contentDescription = "Voices",
+                                    contentDescription = "音色",
                                     tint = tint,
                                     modifier = Modifier.size(24.dp),
                                 )
@@ -501,7 +501,7 @@ private fun TtsVoiceTab(
             } else {
                 ProviderVoicesFab(
                     provider = provider,
-                    contentDescription = "Add system voice",
+                    contentDescription = "添加系统音色",
                     onAddVoice = { voice ->
                         onUpdateProvider(provider.addVoice(voice.copy(id = Uuid.random())))
                     },
@@ -624,12 +624,12 @@ private fun VoiceEditorSheet(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            item { Text("Edit Voice", style = MaterialTheme.typography.headlineSmall) }
+            item { Text("编辑音色", style = MaterialTheme.typography.headlineSmall) }
             item {
                 OutlinedTextField(
                     value = current.name,
                     onValueChange = { current = current.copy(name = it) },
-                    label = { Text("Name") },
+                    label = { Text("名称") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.InputField,
                 )
@@ -638,7 +638,7 @@ private fun VoiceEditorSheet(
                 OutlinedTextField(
                     value = current.providerVoiceId,
                     onValueChange = { current = current.copy(providerVoiceId = it) },
-                    label = { Text("Provider voice id") },
+                    label = { Text("服务商音色 ID") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.InputField,
                 )
@@ -647,7 +647,7 @@ private fun VoiceEditorSheet(
                 OutlinedTextField(
                     value = current.locale.orEmpty(),
                     onValueChange = { current = current.copy(locale = it.takeIf(String::isNotBlank)) },
-                    label = { Text("Locale") },
+                    label = { Text("区域语言") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.InputField,
                 )
@@ -657,7 +657,7 @@ private fun VoiceEditorSheet(
                     OutlinedTextField(
                         value = current.enginePackageName.orEmpty(),
                         onValueChange = { current = current.copy(enginePackageName = it.takeIf(String::isNotBlank)) },
-                        label = { Text("Engine package") },
+                        label = { Text("引擎包名") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = AppShapes.InputField,
                     )
@@ -683,7 +683,7 @@ private fun VoiceEditorSheet(
                 OutlinedTextField(
                     value = current.model.orEmpty(),
                     onValueChange = { current = current.copy(model = it.takeIf(String::isNotBlank)) },
-                    label = { Text("Model override") },
+                    label = { Text("覆盖模型") },
                     modifier = Modifier.fillMaxWidth(),
                     shape = AppShapes.InputField,
                 )
@@ -693,7 +693,7 @@ private fun VoiceEditorSheet(
                     OutlinedTextField(
                         value = current.emotion.orEmpty(),
                         onValueChange = { current = current.copy(emotion = it.takeIf(String::isNotBlank)) },
-                        label = { Text("Emotion") },
+                        label = { Text("情绪") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = AppShapes.InputField,
                     )
@@ -704,7 +704,7 @@ private fun VoiceEditorSheet(
                     OutlinedTextField(
                         value = current.languageType.orEmpty(),
                         onValueChange = { current = current.copy(languageType = it.takeIf(String::isNotBlank)) },
-                        label = { Text("Language type") },
+                        label = { Text("语言类型") },
                         modifier = Modifier.fillMaxWidth(),
                         shape = AppShapes.InputField,
                     )
@@ -712,8 +712,8 @@ private fun VoiceEditorSheet(
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
-                    TextButton(onClick = { onSave(current) }, modifier = Modifier.weight(1f)) { Text("Save") }
+                    TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("取消") }
+                    TextButton(onClick = { onSave(current) }, modifier = Modifier.weight(1f)) { Text("保存") }
                 }
             }
         }
@@ -835,7 +835,7 @@ private fun ProviderVoicesFab(
                 ) {
                     Icon(Icons.Rounded.Refresh, contentDescription = null)
                     Spacer(Modifier.size(4.dp))
-                    Text("Reload")
+                    Text("重新加载")
                 }
             }
 
@@ -857,7 +857,7 @@ private fun ProviderVoicesFab(
                             )
                             if (!isFetching && discovered.isEmpty()) {
                                 TextButton(onClick = { fetchVoices() }) {
-                                    Text("Fetch voices")
+                                    Text("获取音色")
                                 }
                             }
                         }
@@ -941,9 +941,9 @@ private fun ProviderVoicesFab(
             OutlinedTextField(
                 value = filterText,
                 onValueChange = { filterText = it },
-                label = { Text("Search voices") },
+                label = { Text("搜索音色") },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Try name, id, locale, or engine") },
+                placeholder = { Text("试试名称、ID、语言或引擎") },
                 singleLine = true,
                 shape = AppShapes.SearchField,
             )
@@ -1013,11 +1013,11 @@ private fun ManualVoiceSheet(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("Manual Voice", style = MaterialTheme.typography.headlineSmall)
+            Text("手动添加音色", style = MaterialTheme.typography.headlineSmall)
             OutlinedTextField(
                 value = voiceName,
                 onValueChange = { voiceName = it },
-                label = { Text("Name") },
+                label = { Text("名称") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = AppShapes.InputField,
                 singleLine = true,
@@ -1025,13 +1025,13 @@ private fun ManualVoiceSheet(
             OutlinedTextField(
                 value = voiceId,
                 onValueChange = { voiceId = it },
-                label = { Text("Provider voice id") },
+                label = { Text("服务商音色 ID") },
                 modifier = Modifier.fillMaxWidth(),
                 shape = AppShapes.InputField,
                 singleLine = true,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("Cancel") }
+                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) { Text("取消") }
                 TextButton(
                     enabled = voiceId.isNotBlank(),
                     onClick = {
@@ -1040,7 +1040,7 @@ private fun ManualVoiceSheet(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Add")
+                    Text("添加")
                 }
             }
         }

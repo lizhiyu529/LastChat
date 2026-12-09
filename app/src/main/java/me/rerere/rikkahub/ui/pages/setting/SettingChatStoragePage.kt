@@ -773,7 +773,7 @@ fun SettingChatStoragePage(
                                 
                                 if (isSelected) {
                                     me.rerere.rikkahub.ui.components.ui.Tag(type = me.rerere.rikkahub.ui.components.ui.TagType.INFO) {
-                                        Text("Selected")
+                                        Text("已选中")
                                     }
                                 } else {
                                     IconButton(

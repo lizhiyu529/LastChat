@@ -2231,7 +2231,7 @@ private fun ChatSearchModeBar(
             value = query,
             onValueChange = onQueryChange,
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text("Search messages") },
+            placeholder = { Text("搜索消息") },
             leadingIcon = {
                 Icon(
                     imageVector = Icons.Rounded.Search,
@@ -2689,7 +2689,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatToolbarCompactLayer(
     ) {
         ChatToolbarIconButton(
             icon = Icons.Rounded.HistoryToggleOff,
-            contentDescription = "Temporary Chat",
+            contentDescription = "临时聊天",
             size = topPillSize,
             enabled = enabled,
             onClick = onToggleTemporaryChat
@@ -2722,7 +2722,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatToolbarNewChatLayer(
     ) {
         ChatToolbarIconButton(
             icon = if (temporary) Icons.Rounded.History else Icons.Rounded.HistoryToggleOff,
-            contentDescription = if (temporary) "Make Normal Chat" else "Temporary Chat",
+            contentDescription = if (temporary) "Make Normal Chat" else "临时聊天",
             size = topPillSize,
             enabled = enabled,
             onClick = onToggleTemporaryChat
@@ -2766,7 +2766,7 @@ private fun androidx.compose.foundation.layout.BoxScope.ChatToolbarInChatLayer(
     ) {
         ChatToolbarIconButton(
             icon = Icons.Rounded.Add,
-            contentDescription = "New Message",
+            contentDescription = "新消息",
             size = topPillSize,
             enabled = enabled,
             onClick = onNewChat
@@ -2833,7 +2833,7 @@ fun UpdatePill(
             ) {
                 Icon(
                     Icons.Rounded.Close,
-                    contentDescription = "Dismiss",
+                    contentDescription = "关闭",
                     modifier = Modifier.size(16.dp),
                     tint = contentColor
                 )
@@ -2940,7 +2940,7 @@ private fun ChatToolbar(
                     onClick = {
                         scope.launch { drawerState.open() }
                     },
-                    contentDescription = "Messages",
+                    contentDescription = "消息",
                     shape = buttonShape,
                     containerColor = blurredContainerColor(topContainerColor),
                     border = topContainerBorder,

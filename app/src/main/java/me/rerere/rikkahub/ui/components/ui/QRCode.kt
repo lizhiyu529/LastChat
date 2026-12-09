@@ -85,7 +85,7 @@ fun QRCode(
     }
     Image(
         bitmap = bitmap.asImageBitmap(),
-        contentDescription = "qrcode",
+        contentDescription = "二维码",
         modifier = modifier
     )
 }

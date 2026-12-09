@@ -11,7 +11,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.rerere.rikkahub.ui.core.generated.resources.Res
-import me.rerere.rikkahub.ui.core.generated.resources.google_sans_flex
 import org.jetbrains.compose.resources.Font
 
 /** Shared spacing scale. Prefer these over one-off 4/8/12/16/24 paddings. */
@@ -128,16 +127,8 @@ fun buildLastChatTypography(fontFamily: FontFamily): Typography = Typography(
     labelSmall = style(fontFamily, FontWeight.Medium, 11, 16, 0.5f),
 )
 
-/** Loads the same Google Sans Flex binary that is canonical for the Android UI. */
 @androidx.compose.runtime.Composable
-fun rememberLastChatFontFamily(): FontFamily = FontFamily(
-    Font(Res.font.google_sans_flex, weight = FontWeight.Light),
-    Font(Res.font.google_sans_flex, weight = FontWeight.Normal),
-    Font(Res.font.google_sans_flex, weight = FontWeight.Medium),
-    Font(Res.font.google_sans_flex, weight = FontWeight.SemiBold),
-    Font(Res.font.google_sans_flex, weight = FontWeight.Bold),
-    Font(Res.font.google_sans_flex, weight = FontWeight.ExtraBold),
-)
+fun rememberLastChatFontFamily(): FontFamily = FontFamily.Default
 
 private fun style(
     family: FontFamily,

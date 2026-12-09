@@ -1125,7 +1125,7 @@ fun SkillEditorSheet(
                     )
                 }
                 if (injectionPosition == InjectionPosition.AT_DEPTH) {
-                    FormItem(label = { Text("Depth") }, description = { Text("Messages before the latest message") }) {
+                    FormItem(label = { Text("深度") }, description = { Text("取最新消息之前的条数") }) {
                         OutlinedTextField(
                             value = depth,
                             onValueChange = { depth = it.filter(Char::isDigit) },
@@ -1301,7 +1301,7 @@ fun SkillEditorSheet(
     deletePackagePath?.let { relativePath ->
         AlertDialog(
             onDismissRequest = { deletePackagePath = null },
-            title = { Text("Delete skill file?") },
+            title = { Text("删除技能文件？") },
             text = { Text(relativePath, fontFamily = FontFamily.Monospace) },
             confirmButton = {
                 TextButton(
@@ -1359,7 +1359,7 @@ private fun SkillPackageFilesCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text("Package files", style = MaterialTheme.typography.titleMedium)
+                    Text("包内文件", style = MaterialTheme.typography.titleMedium)
                     Text(
                         "${skill.name.ifBlank { "skill" }}/ · ${entries.count { !it.isDirectory }} files",
                         style = MaterialTheme.typography.bodySmall,
@@ -1372,7 +1372,7 @@ private fun SkillPackageFilesCard(
                 TextButton(onClick = onAddFile) {
                     Icon(Icons.Rounded.NoteAdd, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("New file")
+                    Text("新建文件")
                 }
             }
 
@@ -1513,17 +1513,17 @@ private fun AddSkillPackageFileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("New package file") },
+        title = { Text("新建包内文件") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = relativePath,
                     onValueChange = { relativePath = it },
                     modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Path") },
+                    label = { Text("路径") },
                     placeholder = { Text("references/guide.md", fontFamily = FontFamily.Monospace) },
                     supportingText = if (pathInvalid) {
-                        { Text("Use a relative path without empty, . or .. segments") }
+                        { Text("使用相对路径，且不能包含空段、. 或 ..") }
                     } else null,
                     isError = pathInvalid,
                     singleLine = true,
@@ -1535,7 +1535,7 @@ private fun AddSkillPackageFileDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(240.dp),
-                    label = { Text("Content") },
+                    label = { Text("内容") },
                     textStyle = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                 )
             }
@@ -1655,8 +1655,8 @@ private fun SkillExportDialog(
             ) {
                 ListItem(
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    headlineContent = { Text("Full skill package (.zip)") },
-                    supportingContent = { Text("Includes SKILL.md, scripts, references, and assets") },
+                    headlineContent = { Text("完整技能包（.zip）") },
+                    supportingContent = { Text("包含 SKILL.md、脚本、参考资料和资源") },
                     leadingContent = { Icon(Icons.Rounded.Archive, contentDescription = null) }
                 )
             }

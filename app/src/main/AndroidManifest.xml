@@ -163,7 +163,7 @@
 
     <service
         android:name=".service.AssistantNotificationListener"
-        android:label="Assistant Notification Listener"
+        android:label="助手通知监听"
         android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
         android:exported="true">
         <intent-filter>

@@ -83,7 +83,6 @@ import me.rerere.rikkahub.ui.pages.setting.SettingChatStoragePage
 import me.rerere.rikkahub.ui.pages.setting.SettingDisplayPage
 
 import me.rerere.rikkahub.ui.pages.setting.SettingMcpPage
-// import me.rerere.rikkahub.ui.pages.setting.locallm.SettingLocalLlmPage
 import me.rerere.rikkahub.ui.pages.extensions.workspace.WorkspacePage
 import me.rerere.rikkahub.ui.pages.extensions.workspace.WorkspaceDetailPage
 import me.rerere.rikkahub.ui.pages.extensions.workspace.WorkspaceTerminalPage
@@ -939,12 +938,6 @@ class RouteActivity : ComponentActivity() {
                         }
                     }
 
-                    composable<Screen.SettingLocalLlm> {
-                        AdaptiveSettingsScaffold(selected = SettingsDestination.Providers) {
-                            me.rerere.rikkahub.ui.pages.setting.locallm.SettingLocalLlmPage()
-                        }
-                    }
-
                     composable<Screen.ImageGen> {
                         ImageGenPage()
                     }
@@ -1401,9 +1394,6 @@ sealed interface Screen {
 
     @Serializable
     data class SettingProviderDetail(val providerId: String) : Screen
-
-    @Serializable
-    data object SettingLocalLlm : Screen
 
     @Serializable
     data class SettingTTSProviderDetail(val providerId: String) : Screen

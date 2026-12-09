@@ -1224,7 +1224,7 @@ fun MinimalChatInput(
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.FullscreenExit,
-                                    contentDescription = "Minimize",
+                                    contentDescription = "最小化",
                                     tint = MaterialTheme.colorScheme.onBackground
                                 )
                             }
@@ -3094,7 +3094,7 @@ private fun ExpandButtonOverlay(
         ) {
             androidx.compose.material3.Icon(
                 imageVector = androidx.compose.material.icons.Icons.Rounded.Fullscreen,
-                contentDescription = "Expand",
+                contentDescription = "展开",
                 modifier = Modifier.size(20.dp),
                 tint = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
             )

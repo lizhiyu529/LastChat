@@ -243,7 +243,7 @@ private fun OpenAITTSConfiguration(
                                     }
                                 }
                             ) {
-                                Text("Fetch")
+                                Text("获取")
                             }
                         }
                     }

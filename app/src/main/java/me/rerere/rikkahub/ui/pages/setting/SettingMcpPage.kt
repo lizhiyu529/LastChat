@@ -478,7 +478,7 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
         AlertDialog(
             onDismissRequest = { setupRequiredPreset = null },
             icon = { Icon(Icons.Rounded.Info, null) },
-            title = { Text("${preset.name} needs app setup") },
+            title = { Text("${preset.name} 需要在应用内配置") },
             text = {
                 Text(
                     preset.setupNote ?: "This service requires an OAuth application to be registered for LastChat."
@@ -490,7 +490,7 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                         preset.documentationUrl?.let(context::openUrl)
                         setupRequiredPreset = null
                     },
-                ) { Text("Open setup guide") }
+                ) { Text("打开配置指南") }
             },
             dismissButton = {
                 TextButton(onClick = { setupRequiredPreset = null }) { Text(stringResource(R.string.cancel)) }
@@ -563,7 +563,7 @@ private fun McpConnectionsSheet(
                 trailingIcon = if (searchQuery.isNotEmpty()) {
                     { IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Rounded.Close, "Clear", tint = iconColor) } }
                 } else null,
-                placeholder = { Text("Search connections", color = if (isDarkMode) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant) },
+                placeholder = { Text("搜索连接", color = if (isDarkMode) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant) },
                 colors = if (isDarkMode) {
                     OutlinedTextFieldDefaults.colors(
                         focusedTextColor = Color.White,
@@ -663,7 +663,7 @@ private fun McpConnectionsSheet(
                                             Text(preset.badge)
                                         }
                                     }
-                                    if (installed) Tag(type = TagType.INFO) { Text("Added") }
+                                    if (installed) Tag(type = TagType.INFO) { Text("已添加") }
                                 }
                             }
                             Icon(
@@ -815,10 +815,10 @@ private fun McpServerItem(
                         }
                     }
                     if (oauthStatus == McpOAuthStatus.WaitingForUser) {
-                        Tag(type = TagType.INFO) { Text("Waiting for sign-in") }
+                        Tag(type = TagType.INFO) { Text("等待登录") }
                     }
                     if (oauthStatus is McpOAuthStatus.Error || status is McpStatus.Error) {
-                        Tag(type = TagType.ERROR) { Text("Connection error") }
+                        Tag(type = TagType.ERROR) { Text("连接错误") }
                     }
                     Tag(type = TagType.SUCCESS) {
                         when (item) {

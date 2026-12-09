@@ -11,8 +11,6 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.google.services)
-    alias(libs.plugins.firebase.crashlytics)
 }
 
 val enableReleaseShrinker = providers.gradleProperty("lastchat.release.minify")
@@ -67,6 +65,7 @@ val buildWebUi by tasks.registering(Exec::class) {
 android {
     namespace = "me.rerere.rikkahub"
     compileSdk = 36
+    ndkVersion = "27.0.12077973"
 
     sourceSets {
         getByName("main") {
@@ -85,7 +84,7 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += listOf("arm64-v8a")
         }
     }
 
@@ -120,8 +119,8 @@ android {
             val isBuildingBundle = gradle.startParameter.taskNames.any { it.lowercase().contains("bundle") }
             isEnable = !isBuildingBundle && !disableAbiSplits.get()
             reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = true
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
@@ -217,10 +216,7 @@ android {
         outputs.all {
             this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
 
-            val variantName = baseName
-            val apkName = "LastChat_" + defaultConfig.versionName + "_" + variantName + ".apk"
-
-            outputFileName = apkName
+            outputFileName = "v8a.apk"
         }
     }
     tasks.withType<KotlinCompile>().configureEach {
@@ -244,7 +240,6 @@ tasks.register("buildAll") {
 
 tasks.named("preBuild") {
     dependsOn(buildWebUi)
-    dependsOn(":speech:downloadSherpaOnnxAar")
 }
 
 tasks.matching { it.name.startsWith("merge") && it.name.endsWith("Assets") }.configureEach {
@@ -288,11 +283,6 @@ dependencies {
 
     // Navigation 2
     implementation(libs.androidx.navigation2)
-
-    // Firebase (Analytics removed for privacy - only crash reporting and remote config)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.crashlytics)
-    implementation(libs.firebase.config)
 
     // DataStore
     implementation(libs.androidx.datastore.preferences)
@@ -350,13 +340,8 @@ dependencies {
     // serialization
     implementation(libs.kotlinx.serialization.json)
 
-    // zxing
+    // zxing (QR code generation for provider sharing)
     implementation(libs.zxing.core)
-
-    // quickie (qrcode scanner)
-    implementation(libs.quickie.bundled)
-    implementation(libs.barcode.scanning)
-    implementation(libs.androidx.camera.core)
 
     // Room
     implementation(libs.androidx.room.runtime)
@@ -394,17 +379,12 @@ dependencies {
     // modules
     implementation(project(":shared"))
     implementation(project(":ai"))
-    implementation(project(":document"))
     implementation(project(":highlight"))
     implementation(project(":search"))
     implementation(project(":tts"))
     implementation(project(":speech"))
-    // sherpa-onnx AAR must be provided at the app level because :speech uses compileOnly
-    // (AGP forbids direct local AAR deps inside library modules)
-    implementation(files(rootProject.file("speech/build/sherpa/sherpa-onnx-1.13.4.aar")))
     implementation(project(":common"))
     implementation(project(":workspace"))
-    implementation(project(":local-llm"))
     implementation(libs.jsoup)
     implementation(kotlin("reflect"))
     implementation(libs.termux.terminal.view)

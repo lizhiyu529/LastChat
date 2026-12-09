@@ -334,7 +334,7 @@ private fun PreviewUIAvatar() {
                 loading = !loading
             }
         ) {
-            Text("Toggle Loading")
+            Text("切换加载状态")
         }
     }
 }

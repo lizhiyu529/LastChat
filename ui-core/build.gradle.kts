@@ -9,9 +9,6 @@ plugins {
 
 val generatedComposeResources = layout.buildDirectory.dir("generated/composeResources")
 val prepareSharedResources by tasks.registering(Sync::class) {
-    from(rootProject.file("app/src/main/res/font/google_sans_flex.ttf")) {
-        into("font")
-    }
     from(rootProject.file("app/src/main/res/mipmap-xxxhdpi/ic_launcher_lastchat_foreground.png")) {
         into("drawable")
     }

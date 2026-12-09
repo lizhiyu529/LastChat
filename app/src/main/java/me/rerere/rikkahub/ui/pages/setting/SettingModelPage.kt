@@ -75,7 +75,6 @@ import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.LightbulbCircle
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.DownloadForOffline
 
 import me.rerere.rikkahub.ui.components.ai.ReasoningButton
 import me.rerere.rikkahub.ui.components.ai.ModelSelector
@@ -145,8 +144,8 @@ private fun DefaultTtsVoiceSetting(
     vm: SettingVM
 ) {
     ModelFeatureCard(
-        title = { Text("Default Voice", maxLines = 1) },
-        description = { Text("Voice used for manual and automatic TTS") },
+        title = { Text("默认音色", maxLines = 1) },
+        description = { Text("手动和自动语音合成使用的音色") },
         icon = { Icon(Icons.AutoMirrored.Rounded.VolumeUp, null) },
         actions = {
             Box(modifier = Modifier.weight(1f)) {
@@ -204,11 +203,6 @@ private fun DefaultSTTModelSetting(
                     providers = settings.providers,
                     modifier = Modifier.wrapContentWidth()
                 )
-            }
-            IconButton(
-                onClick = { navController.navigate(me.rerere.rikkahub.Screen.SettingLocalLlm) }
-            ) {
-                Icon(Icons.Rounded.DownloadForOffline, "Manage local speech models")
             }
             IconButton(
                 onClick = {
@@ -1049,7 +1043,7 @@ private fun DefaultEmbeddingModelSetting(
                             if (isRegenerating) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp))
                             } else {
-                                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh embeddings")
+                                Icon(Icons.Rounded.Refresh, contentDescription = "刷新向量")
                             }
                         }
                     }
