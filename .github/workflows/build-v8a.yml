@@ -39,6 +39,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             ~/.android
+            ~/.konan
           key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
           restore-keys: gradle-
 
@@ -67,6 +68,17 @@ jobs:
           "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "cmake;3.22.1" > /dev/null
           echo "NDK installed:"; ls "$ANDROID_SDK_ROOT/ndk"
 
+
+      - name: Gradle tuning for CI
+        run: |
+          mkdir -p ~/.gradle
+          cat >> ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+          kotlin.daemon.jvmargs=-Xmx4g -Dfile.encoding=UTF-8
+          org.gradle.parallel=true
+          org.gradle.caching=true
+          org.gradle.configureondemand=true
+          EOF
       - name: Build release APK
         run: |
           chmod +x gradlew
@@ -74,7 +86,8 @@ jobs:
             -Plastchat.abi.splits=false \
             -Plastchat.release.minify=true \
             -Pandroid.ndkVersion=27.0.12077973 \
-            --no-daemon --stacktrace --max-workers=2
+            -Dorg.gradle.jvmargs=-Xmx6g \
+            --build-cache --stacktrace --max-workers=4
 
       - name: Collect APK
         run: |
