@@ -32,7 +32,7 @@ jobs:
         working-directory: web-ui
         run: npm ci
 
-      - name: Gradle cache
+      - name: Gradle cache (deps + build cache)
         uses: actions/cache@v4
         with:
           path: |
@@ -40,8 +40,11 @@ jobs:
             ~/.gradle/wrapper
             ~/.android
             ~/.konan
-          key: gradle-${{ hashFiles('**/*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
-          restore-keys: gradle-
+            ~/.gradle/build-cache
+          key: gradle-deps-v1-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml') }}
+          restore-keys: |
+            gradle-deps-v1-
+            gradle-
 
       - name: Prepare signing
         env:
@@ -72,13 +75,15 @@ jobs:
       - name: Gradle tuning for CI
         run: |
           mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
-          kotlin.daemon.jvmargs=-Xmx4g -Dfile.encoding=UTF-8
-          org.gradle.parallel=true
-          org.gradle.caching=true
-          org.gradle.configureondemand=true
-          EOF
+          {
+            echo 'org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8'
+            echo 'kotlin.daemon.jvmargs=-Xmx4g -Dfile.encoding=UTF-8'
+            echo 'org.gradle.caching=true'
+            echo "org.gradle.cacheDirectory=$HOME/.gradle/build-cache"
+            echo 'org.gradle.configureondemand=false'
+          } >> ~/.gradle/gradle.properties
+          cat ~/.gradle/gradle.properties
+
       - name: Build release APK
         run: |
           chmod +x gradlew

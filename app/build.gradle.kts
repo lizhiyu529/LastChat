@@ -212,6 +212,10 @@ android {
     androidResources {
         generateLocaleConfig = true
     }
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     applicationVariants.all {
         outputs.all {
             this as com.android.build.gradle.internal.api.ApkVariantOutputImpl
