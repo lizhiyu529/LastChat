@@ -214,7 +214,7 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
                 )
 
                 SetupPage.Bridge -> CenterTextPage(
-                    text = "There are infinite\noptions when it\ncomes to LLM\nproviders...",
+                    text = "市面上有非常多\n大模型服务商\n可以选择...",
                     onNext = {
                         haptics.perform(HapticPattern.Pop)
                         goTo(SetupPage.ProviderOverview)
@@ -430,6 +430,71 @@ fun OnboardingPage(vm: OnboardingVM = koinViewModel()) {
 }
 
 private val SetupEdgePadding = 16.dp
+
+@Composable
+private fun IntroPage(
+    onSkip: () -> Unit,
+    onNext: () -> Unit,
+) {
+    SetupScaffold(
+        bottom = {
+            TwoSetupButtons(
+                leftText = "跳过",
+                onLeft = onSkip,
+                rightText = "开始",
+                onRight = onNext,
+                leftWeight = 0.74f,
+                rightWeight = 1.56f,
+            )
+        }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = SetupEdgePadding)
+                .padding(top = 160.dp),
+        ) {
+            Text(
+                text = "欢迎使用\nLastChat",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.Bold,
+                lineHeight = MaterialTheme.typography.displaySmall.lineHeight,
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = "接入你自己的大模型服务商，开始聊天。",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun CenterTextPage(
+    text: String,
+    onNext: () -> Unit,
+) {
+    SetupScaffold(
+        bottom = { SingleArrowButton(onClick = onNext) }
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = SetupEdgePadding)
+                .padding(bottom = 96.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = text,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                lineHeight = MaterialTheme.typography.titleLarge.lineHeight,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
 
 @Composable
 private fun ProviderOverviewPage(

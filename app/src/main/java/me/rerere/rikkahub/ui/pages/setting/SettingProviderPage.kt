@@ -945,13 +945,6 @@ private fun ProviderSetting.withUniqueId(existingProviders: List<ProviderSetting
     return copyProvider(id = Uuid.random())
 }
 
-private fun ProviderSetting.withUniqueId(existingProviders: List<ProviderSetting>): ProviderSetting {
-    if (existingProviders.none { it.id == id }) {
-        return this
-    }
-    return copyProvider(id = Uuid.random())
-}
-
 @Composable
 private fun AddButton(
     enableHaptics: Boolean,

@@ -354,6 +354,7 @@ dependencies {
     implementation(libs.androidx.paging.compose)
     
     // Palette (for color extraction from images)
+    implementation(libs.androidx.exifinterface)
     implementation(libs.androidx.palette.ktx)
 
     // WebDav

@@ -232,7 +232,7 @@ fun AssistantOverlayScreen(
     // Surface ChatService errors as toasts.
     LaunchedEffect(Unit) {
         viewModel.errorFlow.collect { error ->
-            toaster.show(error.toLocalInferenceUserMessage(context) ?: "Error", type = ToastType.Error)
+            toaster.show(error.toLocalInferenceUserMessage() ?: "Error", type = ToastType.Error)
         }
     }
 

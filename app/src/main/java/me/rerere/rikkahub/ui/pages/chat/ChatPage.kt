@@ -691,7 +691,7 @@ fun ChatPage(
     // Handle Error
     LaunchedEffect(vm) {
         vm.errorFlow.collect { error ->
-            toaster.show(error.toLocalInferenceUserMessage(context) ?: genericErrorMessage, type = ToastType.Error)
+            toaster.show(error.toLocalInferenceUserMessage() ?: genericErrorMessage, type = ToastType.Error)
         }
     }
 
