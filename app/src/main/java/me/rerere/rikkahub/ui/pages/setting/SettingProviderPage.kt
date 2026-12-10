@@ -827,7 +827,6 @@ private fun ProviderListView(
 }
 
 @Composable
-@Composable
 private fun ProviderImportDialog(
     enableHaptics: Boolean,
     onDismiss: () -> Unit,
