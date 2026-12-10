@@ -446,7 +446,7 @@ fun SettingChatStoragePage(
 
             item(span = StaggeredGridItemSpan.FullLine) {
                 SettingsGroup(
-                    title = "Memory embeddings",
+                    title = "记忆向量",
                     horizontalPadding = 4.dp,
                     titleStartPadding = 4.dp,
                 ) {
@@ -454,7 +454,7 @@ fun SettingChatStoragePage(
                     val unusedBytes = unusedEmbeddingCacheStats.sumOf { it.estimatedBytes }
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         SettingGroupItem(
-                            title = "Cached vectors",
+                            title = "缓存的向量",
                             subtitle = if (embeddingCacheStats.isEmpty()) {
                                 "No cached embeddings yet."
                             } else {
@@ -466,7 +466,7 @@ fun SettingChatStoragePage(
                             }
                         )
                         SettingGroupInputItem(
-                            title = "Unused embeddings",
+                            title = "未使用的向量",
                             subtitle = if (unusedCount == 0) {
                                 "Nothing to clean."
                             } else {

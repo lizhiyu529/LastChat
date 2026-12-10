@@ -90,7 +90,7 @@ class AppStorageRepository(
                 add(
                     StorageCategoryUsage(
                         id = CATEGORY_CHAT,
-                        label = "Chat attachments",
+                        label = "聊天附件",
                         bytes = chatSummary.overview.totalSizeBytes,
                     )
                 )
@@ -99,7 +99,7 @@ class AppStorageRepository(
                     add(
                         StorageCategoryUsage(
                             id = CATEGORY_OTHER_APP_DATA,
-                            label = "Other app data",
+                            label = "其他应用数据",
                             bytes = remainderBytes,
                         )
                     )

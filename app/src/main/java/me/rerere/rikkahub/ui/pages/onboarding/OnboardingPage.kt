@@ -846,9 +846,9 @@ private fun ManualDefaultsPage(
                 )
             }
             item {
-                SettingsGroup(title = "Basics") {
+                SettingsGroup(title = "基础设置") {
                     SetupModelFeatureCard(
-                        title = "Chat model",
+                        title = "聊天模型",
                         description = "The model you’ll talk to most.",
                         icon = Icons.AutoMirrored.Rounded.Chat,
                     ) {
@@ -860,7 +860,7 @@ private fun ManualDefaultsPage(
                         )
                     }
                     SetupModelFeatureCard(
-                        title = "Title generation model",
+                        title = "标题生成模型",
                         description = "Names new chats quietly in the background.",
                         icon = Icons.Rounded.Title,
                     ) {
@@ -872,7 +872,7 @@ private fun ManualDefaultsPage(
                         )
                     }
                     SetupModelFeatureCard(
-                        title = "Summarizer model",
+                        title = "摘要模型",
                         description = "Keeps long conversations manageable.",
                         icon = Icons.Rounded.Psychology,
                     ) {
@@ -884,7 +884,7 @@ private fun ManualDefaultsPage(
                         )
                     }
                     SetupModelFeatureCard(
-                        title = "OCR model",
+                        title = "OCR 模型",
                         description = "Reads text from images when needed.",
                         icon = Icons.Rounded.DocumentScanner,
                     ) {

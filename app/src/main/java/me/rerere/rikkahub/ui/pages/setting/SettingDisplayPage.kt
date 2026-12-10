@@ -318,8 +318,8 @@ fun SettingDisplayPage(vm: SettingVM = koinViewModel()) {
                     title = stringResource(R.string.setting_display_advanced)
                 ) {
                     SettingGroupItem(
-                        title = "TTS Autoplay",
-                        subtitle = "Read assistant replies automatically",
+                        title = "语音自动播放",
+                        subtitle = "自动朗读助手回复",
                         trailing = {
                             HapticSwitch(
                                 checked = settings.ttsAutoplayMode != TtsAutoplayMode.OFF,

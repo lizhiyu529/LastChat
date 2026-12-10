@@ -394,9 +394,8 @@ class OpenAIProvider(
                 put("model", params.model.modelId)
                 put("prompt", params.prompt)
                 // DALL-E 3 only supports n=1, DALL-E 2 supports up to 10
-                val isDalle3 = params.model.modelId.contains("dall-e-3", ignoreCase = true)
+                val isDalle3 = params.model.modelId.contains("dalle-3", ignoreCase = true)
                 put("n", if (isDalle3) 1 else params.numOfImages.coerceIn(1, 10))
-                put("response_format", "b64_json")
                 // DALL-E 3: 1024x1024, 1792x1024, 1024x1792
                 // DALL-E 2: 256x256, 512x512, 1024x1024
                 put(
@@ -409,6 +408,12 @@ class OpenAIProvider(
                         else -> "1024x1024" // DALL-E 2 only supports square
                     }
                 )
+                // Only official DALL-E endpoints reliably honour b64_json. OpenAI-compatible
+                // gateways often reject response_format or answer with url, so request the
+                // default format there and handle both shapes below.
+                if (isDalle3 || isOfficialOpenAiEndpoint(providerSetting.baseUrl)) {
+                    put("response_format", "b64_json")
+                }
             }.mergeCustomBody(params.customBody)
         )
 
@@ -435,16 +440,40 @@ class OpenAIProvider(
         val items = data.map { imageJson ->
             val imageObj = imageJson.jsonObject
             val b64Json = imageObj["b64_json"]?.jsonPrimitive?.contentOrNull
-                ?: error("No b64_json in response")
+            val remoteUrl = imageObj["url"]?.jsonPrimitive?.contentOrNull
+            val dataValue = b64Json ?: remoteUrl?.let { url ->
+                runCatching { fetchImageAsBase64(url) }.getOrElse { throwable ->
+                    error("Failed to download generated image: ${throwable.message}")
+                }
+            } ?: error("No b64_json or url in response")
 
             ImageGenerationItem(
-                data = b64Json,
+                data = dataValue,
                 mimeType = "image/png"
             )
         }
 
         ImageGenerationResult(items = items)
     }
+    private fun isOfficialOpenAiEndpoint(baseUrl: String): Boolean {
+        return baseUrl.contains("api.openai.com", ignoreCase = true)
+    }
+
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    private suspend fun fetchImageAsBase64(url: String): String {
+        val response = platformHttpClient.execute(
+            PlatformHttpRequest(
+                method = "GET",
+                url = url,
+                headers = emptyMap(),
+            )
+        )
+        if (response.statusCode !in 200..299) {
+            error("${response.statusCode}")
+        }
+        return kotlin.io.encoding.Base64.encode(response.body)
+    }
+
     override suspend fun createEmbedding(
         providerSetting: ProviderSetting.OpenAI,
         input: List<String>,

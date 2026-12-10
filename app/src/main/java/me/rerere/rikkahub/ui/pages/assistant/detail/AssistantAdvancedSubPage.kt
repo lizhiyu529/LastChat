@@ -92,15 +92,15 @@ fun AssistantAdvancedSubPage(
             .imePadding(),
         verticalArrangement = Arrangement.spacedBy(0.dp)
     ) {
-        SettingsGroup(title = "TTS") {
+        SettingsGroup(title = "语音合成") {
             val autoplayOptions: List<TtsAutoplayMode?> = listOf(
                 null,
                 TtsAutoplayMode.WHILE_GENERATING,
                 TtsAutoplayMode.OFF,
             )
             SettingGroupItem(
-                title = "TTS Autoplay",
-                subtitle = "Override automatic reading for this character",
+                title = "语音自动播放",
+                subtitle = "为该角色单独覆盖自动朗读设置",
                 trailing = {
                     Select(
                         options = autoplayOptions,

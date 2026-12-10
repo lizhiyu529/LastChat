@@ -101,7 +101,6 @@ import me.rerere.rikkahub.ui.pages.setting.SettingLorebookDetailPage
 import me.rerere.rikkahub.ui.pages.setting.SettingSkillsPage
 import me.rerere.rikkahub.ui.pages.share.handler.ShareHandlerPage
 import me.rerere.rikkahub.ui.pages.webview.WebViewPage
-import me.rerere.rikkahub.ui.pages.setting.SettingAndroidIntegrationPage
 import me.rerere.rikkahub.ui.pages.setting.SettingUICustomizationPage
 import me.rerere.rikkahub.ui.pages.setting.SettingFontsPage
 import me.rerere.rikkahub.ui.pages.setting.AdaptiveSettingsScaffold
@@ -1294,12 +1293,6 @@ class RouteActivity : ComponentActivity() {
                         DeveloperPage()
                     }
 
-                    composable<Screen.SettingAndroidIntegration> {
-                        AdaptiveSettingsScaffold(selected = SettingsDestination.AndroidIntegration) {
-                            SettingAndroidIntegrationPage()
-                        }
-                    }
-
                     composable<Screen.SettingUICustomization> {
                         AdaptiveSettingsScaffold(selected = SettingsDestination.UiCustomization) {
                             SettingUICustomizationPage()
@@ -1436,9 +1429,6 @@ sealed interface Screen {
 
     @Serializable
     data class SettingSkills(val scrollToSkillId: String? = null) : Screen
-
-    @Serializable
-    data object SettingAndroidIntegration : Screen
 
     @Serializable
     data object SettingUICustomization : Screen
