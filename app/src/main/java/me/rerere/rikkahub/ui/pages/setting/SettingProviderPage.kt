@@ -286,11 +286,7 @@ fun SettingProviderPage(
             ) {
                 if (useWideLayout) {
                     when (currentTab) {
-                        ProvidersTab.Models -> ImportProviderButton(
-                            asFab = true,
-                            enableHaptics = settings.displaySetting.enableUIHaptics,
-                            onAdd = { addProvider(it) }
-                        )
+                        ProvidersTab.Models -> Unit
 
                         ProvidersTab.Search,
                         ProvidersTab.Tts -> FloatingActionButton(
@@ -452,13 +448,6 @@ fun SettingProviderPage(
             }
                     }
                     if (!useWideLayout) {
-                        ProvidersSecondaryActionSlot(modifier = Modifier.fillMaxSize()) {
-                            ImportProviderButton(
-                                asFab = true,
-                                enableHaptics = settings.displaySetting.enableUIHaptics,
-                                onAdd = { addProvider(it) }
-                            )
-                        }
                     }
                 }
 
@@ -838,41 +827,20 @@ private fun ProviderListView(
 }
 
 @Composable
-private fun ImportProviderButton(
-    asFab: Boolean = false,
+@Composable
+private fun ProviderImportDialog(
     enableHaptics: Boolean,
+    onDismiss: () -> Unit,
     onAdd: (ProviderSetting) -> Unit
 ) {
     val toaster = LocalToaster.current
     val context = LocalContext.current
     val haptics = rememberPremiumHaptics(enabled = enableHaptics)
-    var showImportDialog by remember { mutableStateOf(false) }
     var importText by remember { mutableStateOf("") }
 
-    val openImportDialog = {
-        haptics.perform(HapticPattern.Pop)
-        importText = ""
-        showImportDialog = true
-    }
-
-    if (asFab) {
-        FloatingActionButton(
-            onClick = openImportDialog,
-            shape = AppShapes.CardLarge,
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = MaterialTheme.colorScheme.onSurface
-        ) {
-            Icon(Icons.AutoMirrored.Rounded.Input, stringResource(R.string.import_label))
-        }
-    } else {
-        IconButton(onClick = openImportDialog) {
-            Icon(Icons.AutoMirrored.Rounded.Input, null)
-        }
-    }
-
-    if (showImportDialog) {
+    run {
         AlertDialog(
-            onDismissRequest = { showImportDialog = false },
+            onDismissRequest = onDismiss,
             title = {
                 Text(
                     text = stringResource(R.string.setting_provider_page_import_dialog_title),
@@ -905,7 +873,7 @@ private fun ImportProviderButton(
                                     is ProviderShareQrContent.Single -> {
                                         onAdd(content.provider)
                                         haptics.perform(HapticPattern.Success)
-                                        showImportDialog = false
+                                        onDismiss()
                                     }
                                     is ProviderShareQrContent.Part -> {
                                         toaster.show(context.getString(R.string.setting_provider_page_import_multi_part_unsupported))
@@ -927,7 +895,7 @@ private fun ImportProviderButton(
                 TextButton(
                     onClick = {
                         haptics.perform(HapticPattern.Cancel)
-                        showImportDialog = false
+                        onDismiss()
                     },
                     shape = MaterialTheme.shapes.large
                 ) {
@@ -953,6 +921,7 @@ private fun AddButton(
     onAdd: (ProviderSetting) -> Unit
 ) {
     var showBottomSheet by remember { mutableStateOf(false) }
+    var showImportDialog by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
     var showCustomProviderDialog by remember { mutableStateOf(false) }
     
@@ -979,6 +948,17 @@ private fun AddButton(
         IconButton(onClick = openProviderSheet) {
             Icon(Icons.Rounded.Add, stringResource(R.string.add))
         }
+    }
+
+    if (showImportDialog) {
+        ProviderImportDialog(
+            enableHaptics = enableHaptics,
+            onDismiss = { showImportDialog = false },
+            onAdd = { provider ->
+                onAdd(provider)
+                showImportDialog = false
+            },
+        )
     }
 
     // Provider selection bottom sheet
@@ -1119,7 +1099,50 @@ containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceCon
                         }
                         Spacer(modifier = Modifier.height(12.dp))
                     }
-                    
+
+                    item {
+                        Surface(
+                            onClick = {
+                                haptics.perform(HapticPattern.Pop)
+                                showBottomSheet = false
+                                showImportDialog = true
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(24.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(16.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.Input,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(40.dp),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.setting_provider_page_import_dialog_title),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = stringResource(R.string.setting_provider_page_import_dialog_message),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                    }
+
                     // Provider presets
                     itemsIndexed(remotePresets, key = { _, preset -> preset.name }) { index, preset ->
                         val position = when {

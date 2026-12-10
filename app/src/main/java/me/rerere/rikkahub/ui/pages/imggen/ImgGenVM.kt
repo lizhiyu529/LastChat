@@ -142,8 +142,32 @@ class ImgGenVM(
 
                 val items = when (method) {
                     me.rerere.ai.provider.ImageGenerationMethod.MULTIMODAL -> {
-                        // Use chat/text generation API for multimodal models
-                        generateImageViaChat(model, providerSetting, provider)
+                        // Multimodal models answer on the chat endpoint, but many OpenAI-compatible
+                        // gateways only expose a dedicated images endpoint. Fall back when the chat
+                        // call is rejected so the user does not have to guess the right mode.
+                        runCatching {
+                            generateImageViaChat(model, providerSetting, provider)
+                        }.getOrElse { chatError ->
+                            Log.w(TAG, "Chat-based image generation failed, trying images API", chatError)
+                            runCatching {
+                                providerManager.getProviderByType(provider).generateImage(
+                                    providerSetting = providerSetting,
+                                    params = ImageGenerationParams(
+                                        model = model,
+                                        prompt = _prompt.value,
+                                        numOfImages = _numberOfImages.value,
+                                        aspectRatio = _aspectRatio.value,
+                                        customHeaders = model.customHeaders,
+                                        customBody = model.customBodies,
+                                    )
+                                ).items
+                            }.getOrElse { imagesError ->
+                                throw IllegalStateException(
+                                    "生图失败：" + (chatError.message ?: "") +
+                                        " / " + (imagesError.message ?: "")
+                                )
+                            }
+                        }
                     }
                     me.rerere.ai.provider.ImageGenerationMethod.DIFFUSION -> {
                         // Use dedicated image generation API

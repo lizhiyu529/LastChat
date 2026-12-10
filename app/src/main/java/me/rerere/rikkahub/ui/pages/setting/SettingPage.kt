@@ -214,23 +214,6 @@ fun SettingPage(
                         onClick = { navController.navigate(Screen.SettingAbout) }
                     )
                     
-                    val context = LocalContext.current
-                    SettingGroupItem(
-                        title = stringResource(R.string.buy_me_a_coffee),
-                        icon = { Icon(Icons.Rounded.Favorite, null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.error) },
-                        contentPadding = mainSettingItemPadding,
-                        trailing = {
-                            Icon(
-                                Icons.Rounded.OpenInNew,
-                                contentDescription = null,
-                                modifier = Modifier.size(20.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        },
-                        onClick = { 
-                            context.openUrl("https://buymeacoffee.com/cocolalilal")
-                        }
-                    )
                 }
             }
         }
