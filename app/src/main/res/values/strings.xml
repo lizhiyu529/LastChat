@@ -2035,4 +2035,13 @@
         <item quantity="other">已移除 %1$d 个孤立上传</item>
     </plurals>
     <string name="context_sources_recent_chat">最近聊天</string>
+    <string name="setting_display_model_catalog_desc">模型目录是一份在线清单，包含各家服务商的预设、模型参数和图标。拉取后可让模型列表与上游保持同步，未配置的服务商预设也会一并更新。</string>
+    <string name="setting_display_model_catalog_entries">共 %1$d 个模型、%2$d 个服务商</string>
+    <string name="setting_display_model_catalog_never">尚未手动更新，当前使用内置目录</string>
+    <string name="setting_display_model_catalog_refreshing_hint">正在从服务器下载，请保持网络畅通</string>
+    <string name="workspace_python_stage_preparing">准备安装环境…</string>
+    <string name="workspace_python_stage_updating_index">正在更新软件源索引（下载中）…</string>
+    <string name="workspace_python_stage_installing">正在下载并安装 Python 与 pip（这一步最慢）…</string>
+    <string name="workspace_python_stage_verifying">正在校验安装结果…</string>
+    <string name="workspace_python_stage_hint">安装期间请保持前台运行与网络畅通，首次安装通常需要 1-5 分钟。</string>
 </resources>

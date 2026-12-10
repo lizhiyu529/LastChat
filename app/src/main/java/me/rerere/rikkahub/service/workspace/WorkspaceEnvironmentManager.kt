@@ -19,6 +19,13 @@ import me.rerere.rikkahub.utils.LogUtil
 import me.rerere.workspace.RootfsInstallProgress
 import me.rerere.workspace.RootfsInstallStage
 
+enum class PythonInstallStage {
+    Preparing,
+    UpdatingIndex,
+    InstallingPackages,
+    Verifying,
+}
+
 sealed interface WorkspaceEnvironmentTask {
     val workspaceId: String
     val workspaceName: String
@@ -32,6 +39,7 @@ sealed interface WorkspaceEnvironmentTask {
     data class InstallingPython(
         override val workspaceId: String,
         override val workspaceName: String,
+        val stage: PythonInstallStage = PythonInstallStage.Preparing,
     ) : WorkspaceEnvironmentTask
 
     data class Completed(
@@ -113,7 +121,16 @@ class WorkspaceEnvironmentManager(
                             workspaceName = workspaceName,
                         ))
                     }
-                    workspaceRepository.installPython(workspaceId)
+                    workspaceRepository.installPython(workspaceId) { stage ->
+                    _tasks.update { current ->
+                        val task = current[workspaceId]
+                        if (task is WorkspaceEnvironmentTask.InstallingPython) {
+                            current + (workspaceId to task.copy(stage = stage))
+                        } else {
+                            current
+                        }
+                    }
+                }
                 }
 
                 _tasks.update {
@@ -157,7 +174,16 @@ class WorkspaceEnvironmentManager(
             }
 
             try {
-                workspaceRepository.installPython(workspaceId)
+                workspaceRepository.installPython(workspaceId) { stage ->
+                    _tasks.update { current ->
+                        val task = current[workspaceId]
+                        if (task is WorkspaceEnvironmentTask.InstallingPython) {
+                            current + (workspaceId to task.copy(stage = stage))
+                        } else {
+                            current
+                        }
+                    }
+                }
                 _tasks.update {
                     it + (workspaceId to WorkspaceEnvironmentTask.Completed(
                         workspaceId = workspaceId,

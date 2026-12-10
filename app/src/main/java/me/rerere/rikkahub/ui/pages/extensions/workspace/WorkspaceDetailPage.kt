@@ -127,6 +127,7 @@ fun WorkspaceDetailPage(id: String) {
     val installProgress by vm.installProgress.collectAsStateWithLifecycle()
     val installError by vm.installError.collectAsStateWithLifecycle()
     val pythonInstalling by vm.pythonInstalling.collectAsStateWithLifecycle()
+    val pythonStage by vm.pythonStage.collectAsStateWithLifecycle()
     val pythonInstalled by vm.pythonInstalled.collectAsStateWithLifecycle()
     val pythonInstallError by vm.pythonInstallError.collectAsStateWithLifecycle()
     val pagerState = rememberPagerState { 2 }
@@ -217,6 +218,7 @@ fun WorkspaceDetailPage(id: String) {
                         installProgress = installProgress,
                         onInstallRootfs = { showInstallDialog = true },
                         pythonInstalling = pythonInstalling,
+                        pythonStage = pythonStage,
                         pythonInstalled = pythonInstalled,
                         onInstallPython = { showPythonInstallDialog = true },
                         onCancelEnvironment = vm::cancelEnvironmentTask,
@@ -481,6 +483,7 @@ private fun WorkspaceBasicPage(
     installProgress: RootfsInstallProgress?,
     onInstallRootfs: () -> Unit,
     pythonInstalling: Boolean,
+    pythonStage: me.rerere.rikkahub.service.workspace.PythonInstallStage?,
     pythonInstalled: Boolean,
     onInstallPython: () -> Unit,
     onCancelEnvironment: () -> Unit,
@@ -628,6 +631,26 @@ private fun WorkspaceBasicPage(
                     if (pythonInstalling) {
                         LinearProgressIndicator(
                             modifier = Modifier.fillMaxWidth(),
+                        )
+                        Text(
+                            text = when (pythonStage) {
+                                me.rerere.rikkahub.service.workspace.PythonInstallStage.Preparing ->
+                                    stringResource(R.string.workspace_python_stage_preparing)
+                                me.rerere.rikkahub.service.workspace.PythonInstallStage.UpdatingIndex ->
+                                    stringResource(R.string.workspace_python_stage_updating_index)
+                                me.rerere.rikkahub.service.workspace.PythonInstallStage.InstallingPackages ->
+                                    stringResource(R.string.workspace_python_stage_installing)
+                                me.rerere.rikkahub.service.workspace.PythonInstallStage.Verifying ->
+                                    stringResource(R.string.workspace_python_stage_verifying)
+                                null -> stringResource(R.string.workspace_detail_python_installing)
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.workspace_python_stage_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         TextButton(
                             onClick = onCancelEnvironment,

@@ -10,6 +10,7 @@ import kotlinx.coroutines.withContext
 import me.rerere.rikkahub.data.datastore.SettingsStore
 import me.rerere.rikkahub.data.db.dao.WorkspaceDAO
 import me.rerere.rikkahub.data.db.entity.WorkspaceEntity
+import me.rerere.rikkahub.service.workspace.PythonInstallStage
 import me.rerere.rikkahub.utils.JsonInstant
 import me.rerere.workspace.RootfsInstallProgress
 import me.rerere.workspace.RootfsInstallStage
@@ -287,21 +288,70 @@ class WorkspaceRepository(
         }
     }
 
-    private fun installPythonInternal(root: String) {
-        val python = manager.executeCommand(
+    private fun installPythonInternal(
+        root: String,
+        onStage: (PythonInstallStage) -> Unit = {},
+    ) {
+        val detect = manager.executeCommand(
             root = root,
-            command = PYTHON_BOOTSTRAP_COMMAND,
+            command = "command -v apt-get >/dev/null 2>&1 && echo apt || (command -v apk >/dev/null 2>&1 && echo apk || echo none)",
+            timeoutMillis = PYTHON_STATUS_TIMEOUT_MS,
+        )
+        val packageManager = detect.stdout.trim().lineSequence().lastOrNull { it.isNotBlank() } ?: "none"
+        require(packageManager != "none") {
+            "Unsupported rootfs package manager: expected apt-get or apk"
+        }
+
+        val updateCommand = if (packageManager == "apt") {
+            "export DEBIAN_FRONTEND=noninteractive && apt-get update"
+        } else {
+            "apk update"
+        }
+        onStage(PythonInstallStage.UpdatingIndex)
+        val update = manager.executeCommand(
+            root = root,
+            command = updateCommand,
             timeoutMillis = PYTHON_BOOTSTRAP_TIMEOUT_MS,
         )
-        require(python.exitCode == 0 && !python.timedOut && !python.isFatalProotFailure()) {
-            "Python setup failed: ${python.failureText()}"
+        require(update.exitCode == 0 && !update.timedOut && !update.isFatalProotFailure()) {
+            "Package index update failed: ${update.failureText()}"
+        }
+
+        val installCommand = if (packageManager == "apt") {
+            "export DEBIAN_FRONTEND=noninteractive && " +
+                "apt-get install -y --no-install-recommends ca-certificates python3 python3-pip"
+        } else {
+            "apk add --no-cache ca-certificates python3 py3-pip"
+        }
+        onStage(PythonInstallStage.InstallingPackages)
+        val install = manager.executeCommand(
+            root = root,
+            command = installCommand,
+            timeoutMillis = PYTHON_BOOTSTRAP_TIMEOUT_MS,
+        )
+        require(install.exitCode == 0 && !install.timedOut && !install.isFatalProotFailure()) {
+            "Python setup failed: ${install.failureText()}"
+        }
+
+        onStage(PythonInstallStage.Verifying)
+        val verify = manager.executeCommand(
+            root = root,
+            command = "python3 --version && python3 -m pip --version",
+            timeoutMillis = PYTHON_STATUS_TIMEOUT_MS,
+        )
+        require(verify.exitCode == 0 && !verify.timedOut && !verify.isFatalProotFailure()) {
+            "Python verification failed: ${verify.failureText()}"
         }
     }
 
-    suspend fun installPython(id: String): Boolean {
+    suspend fun installPython(
+        id: String,
+        onStage: (PythonInstallStage) -> Unit = {},
+    ): Boolean {
         val workspace = dao.getById(id) ?: return false
+        onStage(PythonInstallStage.Preparing)
         runInterruptible(Dispatchers.IO) {
-            installPythonInternal(workspace.root)
+            installPythonInternal(workspace.root, onStage)
         }
         return true
     }
@@ -324,21 +374,6 @@ class WorkspaceRepository(
         private const val ROOTFS_SMOKE_TIMEOUT_MS = 30_000L
         private const val PYTHON_STATUS_TIMEOUT_MS = 10_000L
         private const val PYTHON_BOOTSTRAP_TIMEOUT_MS = 10 * 60_000L
-        private val PYTHON_BOOTSTRAP_COMMAND = """
-            set -e
-            if command -v apt-get >/dev/null 2>&1; then
-              export DEBIAN_FRONTEND=noninteractive
-              apt-get update
-              apt-get install -y --no-install-recommends ca-certificates python3 python3-pip
-            elif command -v apk >/dev/null 2>&1; then
-              apk add --no-cache ca-certificates python3 py3-pip
-            else
-              echo "Unsupported rootfs package manager: expected apt-get or apk" >&2
-              exit 1
-            fi
-            python3 --version
-            python3 -m pip --version
-        """.trimIndent()
     }
 }
 

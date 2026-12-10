@@ -18,6 +18,7 @@ import me.rerere.workspace.RootfsInstallStage
 import me.rerere.workspace.WorkspaceFileEntry
 import me.rerere.workspace.WorkspaceCommandResult
 import me.rerere.rikkahub.service.workspace.WorkspaceEnvironmentManager
+import me.rerere.rikkahub.service.workspace.PythonInstallStage
 import me.rerere.rikkahub.service.workspace.WorkspaceEnvironmentTask
 import me.rerere.workspace.WorkspaceStorageArea
 import me.rerere.workspace.WorkspaceShellStatus
@@ -41,6 +42,8 @@ class WorkspaceDetailVM(
 
     private val _pythonInstalling = MutableStateFlow(false)
     val pythonInstalling = _pythonInstalling.asStateFlow()
+    private val _pythonStage = MutableStateFlow<PythonInstallStage?>(null)
+    val pythonStage = _pythonStage.asStateFlow()
 
     private val _pythonInstalled = MutableStateFlow(false)
     val pythonInstalled = _pythonInstalled.asStateFlow()
@@ -66,16 +69,19 @@ class WorkspaceDetailVM(
                     is WorkspaceEnvironmentTask.InstallingPython -> {
                         _installProgress.value = null
                         _pythonInstalling.value = true
+                        _pythonStage.value = task.stage
                     }
                     is WorkspaceEnvironmentTask.Completed -> {
                         _installProgress.value = null
                         _pythonInstalling.value = false
+                        _pythonStage.value = null
                         loadWorkspace()
                         refresh()
                     }
                     is WorkspaceEnvironmentTask.Failed -> {
                         _installProgress.value = null
                         _pythonInstalling.value = false
+                        _pythonStage.value = null
                         _installError.value = task.error
                         loadWorkspace()
                     }

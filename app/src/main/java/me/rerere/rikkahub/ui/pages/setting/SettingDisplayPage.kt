@@ -275,6 +275,30 @@ fun SettingDisplayPage(vm: SettingVM = koinViewModel()) {
                             )
                         }
 
+                        Text(
+                            text = stringResource(R.string.setting_display_model_catalog_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+
+                        Text(
+                            text = stringResource(
+                                R.string.setting_display_model_catalog_entries,
+                                modelCatalogStatus.entryCount,
+                                modelCatalogStatus.providerCount,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+
+                        if (modelCatalogStatus.lastSuccessfulRefreshAt == null) {
+                            Text(
+                                text = stringResource(R.string.setting_display_model_catalog_never),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+
                         if (modelCatalogStatus.isRefreshing) {
                             Column(
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -283,6 +307,11 @@ fun SettingDisplayPage(vm: SettingVM = koinViewModel()) {
                                 Text(
                                     text = stringResource(R.string.setting_display_model_catalog_refreshing),
                                     style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    text = stringResource(R.string.setting_display_model_catalog_refreshing_hint),
+                                    style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
