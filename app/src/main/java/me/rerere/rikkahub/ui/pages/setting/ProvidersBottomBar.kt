@@ -57,7 +57,6 @@ fun ProvidersBottomBar(
     modifier: Modifier = Modifier,
     navController: NavHostController = LocalNavController.current,
     onTabSelected: ((ProvidersTab) -> Unit)? = null,
-    actions: @Composable ColumnScope.() -> Unit,
 ) {
     val haptics = rememberPremiumHaptics()
     val useWideLayout = LocalSettingsWideLayout.current
@@ -83,7 +82,6 @@ fun ProvidersBottomBar(
             modifier = modifier,
             onHaptic = { haptics.perform(HapticPattern.Tick) },
             onSelect = { id -> select(ProvidersTab.valueOf(id)) },
-            actions = actions,
         )
         return
     }
@@ -92,7 +90,7 @@ fun ProvidersBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 40.dp, vertical = 6.dp),
     ) {
         LiquidBottomTabs(
             selectedTabIndex = { tabs.indexOf(selectedTab) },
@@ -110,15 +108,6 @@ fun ProvidersBottomBar(
                     )
                 }
             }
-        }
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(bottom = 78.dp),
-            horizontalAlignment = Alignment.End,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            actions()
         }
     }
 }

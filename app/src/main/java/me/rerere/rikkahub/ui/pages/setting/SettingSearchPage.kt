@@ -42,6 +42,7 @@ import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -353,13 +354,19 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
             )
         },
         bottomBar = {
-            ProvidersBottomBar(selectedTab = ProvidersTab.Search) {
-                FloatingActionButton(
+            ProvidersBottomBar(selectedTab = ProvidersTab.Search)
+        },
+        floatingActionButton = {
+            Column(
+                modifier = Modifier.padding(bottom = 68.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SmallFloatingActionButton(
                     onClick = {
                         haptics.perform(HapticPattern.Pop)
                         showCommonOptions = true
                     },
-                    shape = AppShapes.CardLarge,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ) {

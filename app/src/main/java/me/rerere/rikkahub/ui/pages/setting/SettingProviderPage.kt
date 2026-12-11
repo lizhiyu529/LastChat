@@ -87,6 +87,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -287,13 +288,19 @@ fun SettingProviderPage(
                         pager.animateScrollToPage(tab.ordinal)
                     }
                 }
+            )
+        },
+        floatingActionButton = {
+            Column(
+                modifier = Modifier.padding(bottom = 68.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (useWideLayout) {
+                if (!useWideLayout) {
                     when (currentTab) {
                         ProvidersTab.Models -> Unit
-
                         ProvidersTab.Search,
-                        ProvidersTab.Tts -> FloatingActionButton(
+                        ProvidersTab.Tts -> SmallFloatingActionButton(
                             onClick = {
                                 haptics.perform(HapticPattern.Pop)
                                 if (currentTab == ProvidersTab.Search) {
@@ -302,16 +309,15 @@ fun SettingProviderPage(
                                     showTtsFilterSettings = true
                                 }
                             },
-                            shape = AppShapes.CardLarge,
                             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface
+                            contentColor = MaterialTheme.colorScheme.onSurface,
                         ) {
                             Icon(
                                 Icons.Rounded.Settings,
                                 contentDescription = when (currentTab) {
                                     ProvidersTab.Search -> stringResource(R.string.setting_page_search_common_options)
                                     else -> stringResource(R.string.setting_tts_settings_title)
-                                }
+                                },
                             )
                         }
                     }
@@ -323,19 +329,15 @@ fun SettingProviderPage(
                         asFab = true,
                         onAdd = { addProvider(it) }
                     )
-
                     ProvidersTab.Search -> AddSearchServiceButton(
                         enableHaptics = settings.displaySetting.enableUIHaptics,
                         catalogSnapshot = catalogSnapshot,
                         asFab = true
                     ) { newService ->
                         vm.updateSettings(
-                            settings.copy(
-                                searchServices = listOf(newService) + settings.searchServices
-                            )
+                            settings.copy(searchServices = listOf(newService) + settings.searchServices)
                         )
                     }
-
                     ProvidersTab.Tts -> AddTTSProviderButton(
                         catalogSnapshot = catalogSnapshot,
                         enableHaptics = settings.displaySetting.enableUIHaptics,
@@ -343,9 +345,7 @@ fun SettingProviderPage(
                     ) { newProvider ->
                         val providerToAdd = newProvider.withDefaultVoices()
                         vm.updateSettings(
-                            settings.copy(
-                                ttsProviders = listOf(providerToAdd) + settings.ttsProviders
-                            )
+                            settings.copy(ttsProviders = listOf(providerToAdd) + settings.ttsProviders)
                         )
                     }
                 }

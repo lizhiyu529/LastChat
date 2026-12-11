@@ -25,6 +25,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -163,13 +164,19 @@ fun SettingTTSPage(vm: SettingVM = koinViewModel()) {
             )
         },
         bottomBar = {
-            ProvidersBottomBar(selectedTab = ProvidersTab.Tts) {
-                FloatingActionButton(
+            ProvidersBottomBar(selectedTab = ProvidersTab.Tts)
+        },
+        floatingActionButton = {
+            Column(
+                modifier = Modifier.padding(bottom = 68.dp),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SmallFloatingActionButton(
                     onClick = {
                         haptics.perform(HapticPattern.Pop)
                         showFilterSettingsDialog = true
                     },
-                    shape = AppShapes.CardLarge,
                     containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     contentColor = MaterialTheme.colorScheme.onSurface
                 ) {
