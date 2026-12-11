@@ -4,6 +4,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchColors
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Modifier
 import me.rerere.rikkahub.ui.hooks.HapticPattern
 import me.rerere.rikkahub.ui.hooks.rememberPremiumHaptics
@@ -27,15 +28,14 @@ fun HapticSwitch(
 ) {
     val haptics = rememberPremiumHaptics()
     
-    Switch(
+    me.rerere.rikkahub.ui.components.liquid.YosSwitch(
         checked = checked,
         onCheckedChange = { newValue ->
             haptics.perform(HapticPattern.Pop)
             onCheckedChange?.invoke(newValue)
         },
         modifier = modifier,
-        thumbContent = thumbContent,
+        switchHeight = 30.dp,
         enabled = enabled,
-        colors = colors
     )
 }

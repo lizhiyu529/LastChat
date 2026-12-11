@@ -282,10 +282,11 @@ fun YosSwitch(
     switchHeight: Dp = 28.dp,
     checkedState: (() -> Boolean)? = null,
     contentBackdrop: Backdrop? = null,
+    enabled: Boolean = true,
 ) {
     LiquidSwitch(
         checked = checked,
-        onCheckedChange = onCheckedChange,
+        onCheckedChange = if (enabled) onCheckedChange else null,
         modifier = modifier,
         switchHeight = switchHeight,
         checkedState = checkedState,

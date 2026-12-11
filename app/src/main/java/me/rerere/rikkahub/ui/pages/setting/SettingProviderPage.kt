@@ -116,6 +116,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.kyant.backdrop.backdrops.layerBackdrop
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
@@ -265,6 +266,8 @@ fun SettingProviderPage(
         }
     }
 
+    val glassBackdrop = com.kyant.backdrop.backdrops.rememberLayerBackdrop()
+
     Scaffold(
         topBar = {
             OneUITopAppBar(
@@ -278,6 +281,7 @@ fun SettingProviderPage(
         bottomBar = {
             ProvidersBottomBar(
                 selectedTab = currentTab,
+                backdrop = glassBackdrop,
                 onTabSelected = { tab ->
                     scope.launch {
                         pager.animateScrollToPage(tab.ordinal)
@@ -353,6 +357,7 @@ fun SettingProviderPage(
             modifier = Modifier
                 .fillMaxSize()
                 .consumeWindowInsets(innerPadding)
+                .layerBackdropForGlass(glassBackdrop)
         ) {
             HorizontalPager(
                 state = pager,
@@ -1459,3 +1464,7 @@ private fun ProviderTagsFilterRow(
 
 
 
+
+private fun Modifier.layerBackdropForGlass(
+    backdrop: com.kyant.backdrop.backdrops.LayerBackdrop,
+): Modifier = this.layerBackdrop(backdrop)

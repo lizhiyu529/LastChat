@@ -53,6 +53,7 @@ enum class ProvidersTab(
 @Composable
 fun ProvidersBottomBar(
     selectedTab: ProvidersTab,
+    backdrop: com.kyant.backdrop.backdrops.LayerBackdrop = rememberLayerBackdrop(),
     modifier: Modifier = Modifier,
     navController: NavHostController = LocalNavController.current,
     onTabSelected: ((ProvidersTab) -> Unit)? = null,
@@ -97,7 +98,7 @@ fun ProvidersBottomBar(
             selectedTabIndex = { tabs.indexOf(selectedTab) },
             onTabSelected = { index -> select(tabs[index]) },
             onTabReselected = { haptics.perform(HapticPattern.Pop) },
-            backdrop = rememberLayerBackdrop(),
+            backdrop = backdrop,
             tabsCount = tabs.size,
         ) {
             tabs.forEach { tab ->
