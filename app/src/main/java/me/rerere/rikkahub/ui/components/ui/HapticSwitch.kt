@@ -35,7 +35,7 @@ fun HapticSwitch(
             onCheckedChange?.invoke(newValue)
         },
         modifier = modifier,
-        switchHeight = 30.dp,
+        switchHeight = 28.dp,
         enabled = enabled,
     )
 }

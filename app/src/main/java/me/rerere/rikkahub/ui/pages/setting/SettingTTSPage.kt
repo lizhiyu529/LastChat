@@ -172,17 +172,6 @@ fun SettingTTSPage(vm: SettingVM = koinViewModel()) {
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                SmallFloatingActionButton(
-                    onClick = {
-                        haptics.perform(HapticPattern.Pop)
-                        showFilterSettingsDialog = true
-                    },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ) {
-                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.setting_tts_settings_title))
-                }
-
                 AddTTSProviderButton(
                     catalogSnapshot = catalogSnapshot,
                     enableHaptics = settings.displaySetting.enableUIHaptics,

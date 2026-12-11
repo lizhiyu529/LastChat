@@ -87,7 +87,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -296,32 +295,6 @@ fun SettingProviderPage(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                if (!useWideLayout) {
-                    when (currentTab) {
-                        ProvidersTab.Models -> Unit
-                        ProvidersTab.Search,
-                        ProvidersTab.Tts -> SmallFloatingActionButton(
-                            onClick = {
-                                haptics.perform(HapticPattern.Pop)
-                                if (currentTab == ProvidersTab.Search) {
-                                    showSearchCommonOptions = true
-                                } else {
-                                    showTtsFilterSettings = true
-                                }
-                            },
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            contentColor = MaterialTheme.colorScheme.onSurface,
-                        ) {
-                            Icon(
-                                Icons.Rounded.Settings,
-                                contentDescription = when (currentTab) {
-                                    ProvidersTab.Search -> stringResource(R.string.setting_page_search_common_options)
-                                    else -> stringResource(R.string.setting_tts_settings_title)
-                                },
-                            )
-                        }
-                    }
-                }
                 when (currentTab) {
                     ProvidersTab.Models -> AddButton(
                         enableHaptics = settings.displaySetting.enableUIHaptics,

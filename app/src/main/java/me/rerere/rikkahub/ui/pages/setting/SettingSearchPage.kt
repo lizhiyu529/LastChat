@@ -362,20 +362,6 @@ fun SettingSearchPage(vm: SettingVM = koinViewModel()) {
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                SmallFloatingActionButton(
-                    onClick = {
-                        haptics.perform(HapticPattern.Pop)
-                        showCommonOptions = true
-                    },
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    contentColor = MaterialTheme.colorScheme.onSurface
-                ) {
-                    Icon(
-                        Icons.Rounded.Settings,
-                        contentDescription = stringResource(R.string.setting_page_search_common_options)
-                    )
-                }
-
                 AddSearchServiceButton(
                     enableHaptics = settings.displaySetting.enableUIHaptics,
                     catalogSnapshot = catalogSnapshot,

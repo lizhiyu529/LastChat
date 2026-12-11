@@ -92,11 +92,12 @@ fun LiquidSwitch(
         if (!isDark) MaterialTheme.colorScheme.surfaceContainer
         else MaterialTheme.colorScheme.surfaceContainerHigh
 
-    val trackWidth = 52f * s
-    val thumbWidth = 36f * s
+    // 58×28dp 轨道、38×22dp 拇指，按 switchHeight 等比缩放
+    val trackWidth = 58f * s
+    val thumbWidth = 38f * s
     val thumbHeight = 22f * s
     val edgePadding = 2f * s
-    val dragWidth = 16f * s
+    val dragWidth = 18f * s
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
 
