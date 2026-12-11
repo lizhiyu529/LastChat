@@ -174,11 +174,6 @@ fun LiquidBottomTabs(
         val safeTabsCount = tabsCount.coerceAtLeast(1)
         val maxTabIndex = (safeTabsCount - 1).coerceAtLeast(0)
         val density = LocalDensity.current
-        GlassDiagnostics.state(
-            "bottom_tabs_layout",
-            "width=${constraints.maxWidth} height=${constraints.maxHeight} tabs=$safeTabsCount " +
-                    "tabsBackdrop=${System.identityHashCode(tabsBackdrop)}"
-        )
         val tabWidth = with(density) {
             (constraints.maxWidth.toFloat() - 8f.dp.toPx()) / safeTabsCount
         }

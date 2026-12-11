@@ -110,10 +110,12 @@ fun ProvidersBottomBar(
                 }
             }
         }
-        Box(
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .padding(bottom = 78.dp),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             actions()
         }
