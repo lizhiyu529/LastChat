@@ -36,6 +36,9 @@ import me.rerere.rikkahub.ui.hooks.rememberPremiumHaptics
 import me.rerere.rikkahub.ui.pages.setting.LocalSettingsWideLayout
 import me.rerere.rikkahub.ui.components.settings.LastChatProviderTab
 import me.rerere.rikkahub.ui.components.settings.LastChatProvidersBottomBar
+import me.rerere.rikkahub.ui.components.liquid.LiquidBottomTab
+import me.rerere.rikkahub.ui.components.liquid.LiquidBottomTabs
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 
 enum class ProvidersTab(
     val screen: Screen,
@@ -57,25 +60,64 @@ fun ProvidersBottomBar(
 ) {
     val haptics = rememberPremiumHaptics()
     val useWideLayout = LocalSettingsWideLayout.current
-    LastChatProvidersBottomBar(
-        tabs = ProvidersTab.entries.map { LastChatProviderTab(it.name, it.icon) },
-        selectedId = selectedTab.name,
-        useWideLayout = useWideLayout,
-        modifier = modifier,
-        onHaptic = { haptics.perform(HapticPattern.Tick) },
-        onSelect = { id ->
-            val tab = ProvidersTab.valueOf(id)
-            if (onTabSelected != null) {
-                onTabSelected(tab)
-            } else {
-                navController.navigate(tab.screen) {
-                    popUpTo(selectedTab.screen) { inclusive = true }
-                    launchSingleTop = true
+    val tabs = ProvidersTab.entries
+
+    fun select(tab: ProvidersTab) {
+        haptics.perform(HapticPattern.Tick)
+        if (onTabSelected != null) {
+            onTabSelected(tab)
+        } else {
+            navController.navigate(tab.screen) {
+                popUpTo(selectedTab.screen) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
+
+    if (useWideLayout) {
+        LastChatProvidersBottomBar(
+            tabs = tabs.map { LastChatProviderTab(it.name, it.icon) },
+            selectedId = selectedTab.name,
+            useWideLayout = true,
+            modifier = modifier,
+            onHaptic = { haptics.perform(HapticPattern.Tick) },
+            onSelect = { id -> select(ProvidersTab.valueOf(id)) },
+            actions = actions,
+        )
+        return
+    }
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        LiquidBottomTabs(
+            selectedTabIndex = { tabs.indexOf(selectedTab) },
+            onTabSelected = { index -> select(tabs[index]) },
+            onTabReselected = { haptics.perform(HapticPattern.Pop) },
+            backdrop = rememberLayerBackdrop(),
+            tabsCount = tabs.size,
+        ) {
+            tabs.forEach { tab ->
+                LiquidBottomTab(onClick = { select(tab) }) {
+                    Icon(
+                        imageVector = tab.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
-        },
-        actions = actions,
-    )
+        }
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(bottom = 78.dp),
+        ) {
+            actions()
+        }
+    }
 }
 
 @Composable

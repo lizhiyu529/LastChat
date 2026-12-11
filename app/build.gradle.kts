@@ -303,6 +303,10 @@ dependencies {
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)
 
+    // Liquid glass surfaces (backdrop sources are vendored under com.kyant.backdrop)
+    implementation(libs.kyant.shapes)
+    implementation(libs.intellij.annotations)
+
     // koin
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)

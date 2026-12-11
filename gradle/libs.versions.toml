@@ -41,6 +41,8 @@ appcompat = "1.7.1"
 exifinterface = "1.4.2"
 material = "1.13.0"
 haze = "2.0.0-alpha02"
+kyantShapes = "1.0.0"
+intellijAnnotations = "23.0.0"
 
 uiautomator = "2.3.0"
 benchmarkMacroJunit4 = "1.4.1"
@@ -117,6 +119,8 @@ androidx-browser = { group = "androidx.browser", name = "browser", version.ref =
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
+kyant-shapes = { module = "io.github.kyant0:shapes", version.ref = "kyantShapes" }
+intellij-annotations = { module = "org.jetbrains:annotations", version.ref = "intellijAnnotations" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-blur-materials = { module = "dev.chrisbanes.haze:haze-blur-materials", version.ref = "haze" }
 
