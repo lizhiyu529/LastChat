@@ -31,20 +31,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
 
-/** 玻璃外描边的全局不透明度（与 MeiloX IosAlertSurface 同值）。 */
 internal const val GlassBoxShadowAlpha = 0.3f
 
-/**
- * 玻璃实体外描边：侧面暗影 + 清晰外轮廓，两层都用 [BlendMode.Clear] 挖掉形状内部，
- * 只留玻璃外侧的一圈。
- *
- * 必须作为**独立节点**挂在 drawBackdrop 之外：在 onDrawSurface / onDrawFront 里画描边
- * 会被 backdrop 的 clipped layer 裁进内部，圆角/胶囊左右边缘会出现 pale fringe，
- * 而且只剩内半圈，做不出「玻璃有厚度」的立体感。
- *
- * 两层离屏缓冲只在尺寸/形状/alpha/density/fontScale/layoutDirection 变化时重录，
- * 避免每个动画帧栅格化两个屏幕尺寸的层。
- */
 internal fun Modifier.glassBoxShadow(
     shape: () -> Shape,
     alpha: Float = GlassBoxShadowAlpha,
@@ -141,8 +129,6 @@ private class GlassBoxShadowNode(
             outlinePaint.color = Color(0xFF6E6E6E).copy(alpha = shadowAlpha)
             outlinePaint.strokeWidth = outlineWidth
 
-            // 侧面暗影是把形状沿 X 外扩的副本，高度严格等于元素高度，
-            // 所以不会在上下边留下暗线；挖掉原形状后只剩左右两条侧面胶囊。
             sideLayer.record(layerSize) {
                 translate(padding.toFloat(), padding.toFloat()) {
                     drawContext.canvas.save()
@@ -162,13 +148,10 @@ private class GlassBoxShadowNode(
                 translate(padding.toFloat(), padding.toFloat()) {
                     drawContext.canvas.drawOutline(outline, outlinePaint)
 
-                    // 只保留轮廓落在玻璃外侧的那一半：外描边而非内描边。
                     drawContext.canvas.drawOutline(outline, clearPaint)
                 }
             }
 
-            // 弹窗在窗口空间移动时本地 outline 不变，复用两张外描边纹理即可，
-            // 不必每个动画帧清屏重栅格化两个屏幕尺寸缓冲。
             recordedSize = size
             recordedShape = currentShape
             recordedAlpha = shadowAlpha
@@ -177,8 +160,6 @@ private class GlassBoxShadowNode(
             recordedLayoutDirection = layoutDirection
         }
 
-        // 外描边层与 drawBackdrop 的 graphicsLayer 是两棵树，必须把跟手形变的
-        // 全部变换同步过来，否则按压时边缘会与玻璃脱开。
         layerScope.reset(this, size)
         layerBlock?.invoke(layerScope)
         val pivotFraction = layerScope.transformOrigin
@@ -199,8 +180,6 @@ private class GlassBoxShadowNode(
             layer.pivotOffset = pivotOffset
         }
 
-        // 侧面暗影在最下、玻璃主体居中、清晰外轮廓在最上；三层都是 external-only，
-        // 不会与玻璃内部的高光互相干扰。
         translate(-padding.toFloat(), -padding.toFloat()) {
             drawLayer(sideLayer)
         }
@@ -228,7 +207,6 @@ private class GlassBoxShadowNode(
     }
 }
 
-/** 在真实 graphicsLayer 之外求值同一份 layerBlock 的适配器。 */
 internal class GlassLayerBlockScope : GraphicsLayerScope {
     private var densityValue: Density = Density(1f)
 

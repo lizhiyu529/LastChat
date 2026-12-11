@@ -45,13 +45,6 @@ import kotlin.math.min
 
 private val Ios27EdgeAlwaysEnabled: () -> Boolean = { true }
 
-/**
- * 1:1 复刻 iOS 27 液态玻璃双层立体描边：
- * 1. 内层 [BlendMode.Plus]（`plusLighter`）羽化内倒角高光：严格内缩在最外圈黑色描边以内，
- *    上缘 +0.23、下缘 +0.15，左右渐弱至 0，在白/棕/深绿等任意背景上都表现为通透加亮而非死白；
- * 2. 外层 `plusDarker` 近似暗环（`SrcOver` 黑 + `ColorBurn` 灰）：沿轮廓整圈连续，
- *    左右最深、上下保留 `baseline = 0.40`，在浅色与深色背景上均具清晰深色边线。
- */
 fun Modifier.ios27GlassEdge(
     shape: Shape,
     enabled: () -> Boolean = Ios27EdgeAlwaysEnabled,
@@ -62,7 +55,6 @@ fun Modifier.ios27GlassEdge(
     drawSurfaceShading = drawSurfaceShading,
 )
 
-/** [ios27GlassEdge] 的 lambda 形状重载（轮廓需在绘制期求值时用，如随展开进度变形）。 */
 fun Modifier.ios27GlassEdge(
     shape: () -> Shape,
     enabled: () -> Boolean = Ios27EdgeAlwaysEnabled,
@@ -149,7 +141,6 @@ private class Ios27GlassEdgeNode(
     private var prevLayoutDirection: LayoutDirection? = null
     private var hasRecorded = false
 
-    // 几何、渐变与着色器绑定缓存：固定尺寸按钮在转场/重绘时零分配、零重复 uniform 上传
     private var cachedShape: Shape? = null
     private var cachedGeomSize: Size = Size.Unspecified
     private var cachedGeomDensity = Float.NaN
@@ -209,7 +200,6 @@ private class Ios27GlassEdgeNode(
         }
         val isDark = isDarkTheme()
 
-        // 先铺上轻薄的纵向立体明暗面，以及深色模式下的上下两侧白色内阴影，再画子内容（图标/文字），避免压暗或冲白前景内容
         if (drawSurfaceShading || isDark) {
             val canvas = drawContext.canvas
             canvas.save()
@@ -282,7 +272,6 @@ private class Ios27GlassEdgeNode(
         val minHalfDim = size.minDimension / 2f
         val rimHalfPx = 0.36f.dp.toPx().coerceAtLeast(1f).fastCoerceAtMost(minHalfDim)
 
-        // 第 1 层：内缩在黑边以内的 plusLighter 羽化高光倒角
         val layer = bevelLayer
         if (layer != null) {
             layer.compositingStrategy = CompositingStrategy.Offscreen
@@ -336,7 +325,6 @@ private class Ios27GlassEdgeNode(
                         bevelPaint.color = Color.White.copy(alpha = if (useShader) 0.35f else 0.060f)
                         canvas.drawOutline(outline, bevelPaint)
 
-                        // 清空最外圈 [0..rimHalfPx]，确保内倒角白光绝不覆盖外圈暗环
                         clearPaint.strokeWidth = rimHalfPx * 2f
                         canvas.drawOutline(outline, clearPaint)
 
@@ -361,7 +349,6 @@ private class Ios27GlassEdgeNode(
             }
         }
 
-        // 第 2 层：最外圈 plusDarker 暗环（SrcOver 黑 0.18 + ColorBurn 灰 0.70 @ 0.95）
         rimSrcOverPaint.strokeWidth = rimHalfPx * 2f
         rimColorBurnPaint.strokeWidth = rimHalfPx * 2f
         val wantRimShader = useShader && cornerRadii != null

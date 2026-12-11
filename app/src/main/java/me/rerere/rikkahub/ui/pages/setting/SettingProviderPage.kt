@@ -291,9 +291,9 @@ fun SettingProviderPage(
         },
         floatingActionButton = {
             Column(
-                modifier = Modifier.padding(bottom = 68.dp),
+                modifier = Modifier.padding(bottom = 86.dp, end = 4.dp),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 when (currentTab) {
                     ProvidersTab.Models -> AddButton(

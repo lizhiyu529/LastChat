@@ -16,24 +16,6 @@ import com.kyant.backdrop.highlight.HighlightStyle
 import com.kyant.shapes.RoundedRectangularShape
 import kotlin.math.PI
 
-/**
- * 环绕式高光：沿 [angle] 方向（默认水平=左右两侧）最强，向垂直方向平滑过渡变浅，
- * 但整圈边缘都保留一定强度（由 [baseline] 控制），不会像 backdrop 1.0.5 内置的
- * [HighlightStyle.Default] 那样在垂直中点强度恒为 0。
- *
- * 内置 Default 的强度是 `pow(abs(d), falloff)`，d=边缘法线与 angle 方向的点积；
- * 上下中点 d=0 → 强度恒 0，无论 falloff 怎么调都做不到"整个按钮都有高光"。
- * 本实现改为 `baseline + (1-baseline) * pow(abs(d), falloff)`，保证整圈连续。
- *
- * 数值配方与 ClassYaba 的同名实现逐项一致（黑边整圈环绕 + 左右最深）。
- *
- * @param color 高光颜色（含 alpha 控制深浅）。
- * @param blendMode 黑色描边必须用 [BlendMode.SrcOver]（Plus 对黑色不可见）。
- * @param angle 最强方向，单位度。0=左右，90=上下。
- * @param falloff 过渡曲线指数。1=线性；>1 时最深处附近过渡慢、往两侧越来越快（缓入），
- *   可消除直边上的硬黑线。
- * @param baseline 最弱处（垂直方向）保留的强度比例 0..1，越大越均匀布满。
- */
 @Immutable
 data class WrapHighlightStyle(
     override val color: Color = Color.Black.copy(alpha = 0.24f),
@@ -47,16 +29,11 @@ data class WrapHighlightStyle(
         shape: Shape,
         runtimeShaderCache: RuntimeShaderCache
     ): RuntimeShader? {
-        // backdrop fork（2.0.1）的 HighlightStyle.createShader 返回 RuntimeShader?，
-        // 不再是 1.0.5 的 Shader?；AGSL RuntimeShader 需要 API 33+，
-        // 低版本返回 null 回退为纯色描边。
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             runtimeShaderCache.obtainRuntimeShader("WrapHighlight", WrapHighlightShaderString)
                 .apply {
                     setFloatUniform("size", size.width, size.height)
                     setFloatUniform("cornerRadii", getCornerRadii(shape))
-                    // HighlightModifier.configurePaint 已将 paint.color 设为 highlight.style.color（携带 color.alpha），
-                    // shader uniform 必须像 HighlightStyle.Default 一样传 copy(alpha = 1f)，否则 Skia 会将 paint.alpha 与 shader 输出相乘导致 alpha 被平方。
                     setColorUniform("color", color.copy(alpha = 1f))
                     setFloatUniform("angle", angle * (PI / 180f).toFloat())
                     setFloatUniform("falloff", falloff)

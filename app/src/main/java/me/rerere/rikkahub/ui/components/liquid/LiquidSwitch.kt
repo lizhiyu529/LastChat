@@ -50,28 +50,6 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.abs
 import androidx.compose.foundation.isSystemInDarkTheme
 
-/**
- * 液态玻璃开关，交互与视觉对齐 backdrop 1.0.5 官方 catalog 的 LiquidToggle：
- * 静止时是不透明白色胶囊拇指；按压/横向拖动时拇指变为透明玻璃球——白色表面淡出、
- * lens+色差与 Highlight.Ambient/InnerShadow 淡入，轨道内容以缩小比例映进玻璃球。
- *
- * backdrop 拓扑：轨道层记录为 trackBackdrop，玻璃拇指是它的兄弟节点（不在其记录子树内）。
- * 设置页的开关住在页面 backdrop 的记录子树内，不能采页面级 backdrop（会构成循环
- * 引用，官方 FAQ #2 SIGSEGV），按 catalog ToggleContent 的行内用法以
- * rememberCanvasBackdrop 传入行卡片底色兜底。
- *
- * 弹层内使用时（播放页定时关闭开关）由调用方传 [contentBackdrop]——传弹层本体
- * 同一采样的页面主背景层（LocalTitlePageBackdrop），玻璃拇指的 blur/lens 才能采到
- * 页面内容，而不是固定底色画板。播放页弹层槽在记录层之外，不构成循环。
- *
- * 尺寸按 catalog 基准 64×28dp 等比缩放（[switchHeight] 为轨道高度）。
- * 激活轨道颜色跟随当前主题强调色（[MaterialTheme.colorScheme.primary]）。
- *
- * 受控组件约定：部分设置行的 onClick 是空实现（展示型开关，如"淡入/淡出"），
- * onCheckedChange 并不会真正改变 [checked]。因此手势结束提交后以 [checkedState]
- * （直接读底层状态的 lambda）校准内部视觉位置，状态没变就弹回原位，
- * 保证与 CupertinoSwitch 相同的"改不动"观感，绝不出现视觉与状态脱钩。
- */
 @Composable
 fun LiquidSwitch(
     checked: Boolean,
@@ -87,17 +65,15 @@ fun LiquidSwitch(
     val trackColor =
         if (!isDark) Color(0xFF787878).copy(0.2f)
         else Color(0xFF787880).copy(0.36f)
-    // 行内开关身后的实际内容是设置行卡片底色
     val backgroundColor =
         if (!isDark) MaterialTheme.colorScheme.surfaceContainer
         else MaterialTheme.colorScheme.surfaceContainerHigh
 
-    // 58×28dp 轨道、38×22dp 拇指，按 switchHeight 等比缩放
-    val trackWidth = 58f * s
-    val thumbWidth = 38f * s
-    val thumbHeight = 22f * s
+    val trackWidth = 64f * s
+    val thumbWidth = 40f * s
+    val thumbHeight = 24f * s
     val edgePadding = 2f * s
-    val dragWidth = 18f * s
+    val dragWidth = 20f * s
     val density = LocalDensity.current
     val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
 
@@ -106,8 +82,6 @@ fun LiquidSwitch(
     val currentOnCheckedChange by rememberUpdatedState(onCheckedChange)
     val currentCheckedState by rememberUpdatedState(checkedState)
     val animationScope = rememberCoroutineScope()
-    // 累计水平位移是否越过 touchSlop：判定这次手势是"横向拨动"还是"纵向误滑"。
-    // 不能用 dragAmount.x != 0f —— 纵向滑动时手指的亚像素横向抖动也会让 x 非零。
     val touchSlop = LocalViewConfiguration.current.touchSlop
     var dragX by remember { mutableFloatStateOf(0f) }
     var dragY by remember { mutableFloatStateOf(0f) }
@@ -126,16 +100,13 @@ fun LiquidSwitch(
                 val horizontal = abs(dragX) >= touchSlop
                 val verticalSwipe = abs(dragY) >= touchSlop * 2f && abs(dragY) > abs(dragX) * 1.5f
                 when {
-                    // 横向拖动：按落点方向提交翻转
                     horizontal -> {
                         fraction = if (targetValue >= 0.5f) 1f else 0f
                         currentOnCheckedChange?.invoke(fraction == 1f)
                     }
-                    // 明显纵向滑动：视为误触，回弹到真实状态
                     verticalSwipe -> {
                         fraction = if (readActualChecked()) 1f else 0f
                     }
-                    // 点按或微小斜向抖动：可靠翻转状态
                     else -> {
                         fraction = if (readActualChecked()) 0f else 1f
                         currentOnCheckedChange?.invoke(fraction == 1f)
@@ -144,7 +115,6 @@ fun LiquidSwitch(
                 dragX = 0f
                 dragY = 0f
             },
-            // 手势被外部抢占（例如父级滚动先消费）：回弹到真实状态，绝不提交翻转。
             onDragCancelled = {
                 dragX = 0f
                 dragY = 0f
@@ -160,7 +130,6 @@ fun LiquidSwitch(
                     (fraction - delta).fastCoerceIn(0f, 1f)
                 }
             },
-            // 开关独占手势：在开关上按下再滑动只拨动开关，父级列表不再跟着滚。
             exclusiveDrag = true
         )
     }
@@ -189,8 +158,6 @@ fun LiquidSwitch(
             drawBackdrop()
         }
     }
-    // 拇指采样源：调用方给了页面 backdrop（弹层内）就采真实页面内容，
-    // 否则保持行卡片不透明底色兜底（设置页内采页面 backdrop 会循环引用）。
     val thumbBackdrop = if (contentBackdrop != null) {
         rememberCombinedBackdrop(contentBackdrop, trackScaleBackdrop)
     } else {
@@ -272,9 +239,6 @@ fun LiquidSwitch(
     }
 }
 
-/**
- * Liquid glass switch entry point.
- */
 @Composable
 fun YosSwitch(
     checked: Boolean,

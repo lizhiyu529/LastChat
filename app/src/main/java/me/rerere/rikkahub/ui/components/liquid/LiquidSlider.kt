@@ -47,18 +47,6 @@ import com.kyant.shapes.Capsule
 import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.foundation.isSystemInDarkTheme
 
-/**
- * 液态玻璃滑动条（逐行移植自 AndroidLiquidGlass 1.0.5 catalog 的 `LiquidSlider`）。
- *
- * 轨道是胶囊 + 进度填充，拇指是一颗 40×24dp 的玻璃胶囊：静息时 blur 8dp，
- * 按下/拖动时 blur→0、lens 折射 + 环境高光 + 内阴影一起上，随拖动速度轻微拉伸；
- * 点按轨道任意位置会 animateToValue 并回调。
- *
- * 差异：暗色判定改用 [isFlamingoInDarkMode]；`visibilityThreshold` 给了默认值。
- *
- * [backdrop] 必须是"不会包含自身"的采样源 —— 本页在 `Title` 的录制子树内，
- * 传页面 backdrop 会自引用递归（SIGSEGV），设置页内按 LiquidSwitch 的先例传画布色兜底。
- */
 @Composable
 fun LiquidSlider(
     value: () -> Float,
@@ -112,8 +100,6 @@ fun LiquidSlider(
                 initialScale = 1f,
                 pressedScale = 1.5f,
                 onDragStarted = { position ->
-                    // 记录落点但不立即跳转：拖动时 1:1 跟手，未越过 slop 抬手走点按跳转，
-                    // 纵向滚动抢占（onDragCancelled）则不误改数值。
                     isInteracting = true
                     didDrag = false
                     downX = position.x
@@ -157,7 +143,6 @@ fun LiquidSlider(
                     dragTo(next)
                     currentOnValueChange(next)
                 },
-                // 页面是 LazyColumn：只认领横向拖动，纵向滑动留给页面滚动
                 horizontalClaim = true
             )
         }
@@ -175,8 +160,6 @@ fun LiquidSlider(
             Modifier.layerBackdrop(trackBackdrop),
             contentAlignment = Alignment.CenterStart,
         ) {
-            // 轨道（纯绘制）：trackBackdrop 仅包住 6dp 轨道本身，与 demo 对齐；
-            // 44dp 全行命中区放在下面同级节点上。
             Box(
                 Modifier
                     .clip(Capsule)
@@ -200,7 +183,6 @@ fun LiquidSlider(
             )
         }
 
-        // 44dp 全行透明命中区（与视觉 6dp 轨道垂直居中对齐），不撑高 trackBackdrop。
         Box(
             Modifier
                 .fillMaxWidth()
@@ -219,9 +201,6 @@ fun LiquidSlider(
                             .fastCoerceIn(-size.width / 4f, width - size.width * 3f / 4f) * if (isLtr) 1f else -1f
                     }
                 }
-                // ★拇指上**不再挂手势**：手势在下面整行的 44dp 命中层上。
-                //   两处都挂的话是同一个 pointerInput 双份循环，互相抢事件
-                //   （按下时谁先进入 awaitEachGesture 谁赢，另一个永远收不到抬手）。
                 .drawBackdrop(
                     backdrop = rememberCombinedBackdrop(
                         backdrop,
@@ -282,9 +261,6 @@ fun LiquidSlider(
     }
 }
 
-/**
- * Liquid glass slider entry point.
- */
 @Composable
 fun YosSlider(
     value: () -> Float,
